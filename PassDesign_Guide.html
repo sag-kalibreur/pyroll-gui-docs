@@ -102,7 +102,7 @@
 </div>
 
 <h1>Pass Design Guide <img src="img/pyroll_icon.png" style="height:1.8em; opacity:0.85;" alt="PyRoll"></h1>
-<p><em>PyRoll GUI &nbsp;|&nbsp; Date: November 2026</em></p>
+<p><em>PyRoll GUI &nbsp;|&nbsp; Date: December 2026</em></p>
 
 <hr>
 
@@ -238,6 +238,12 @@
   If a unit fails in <strong>Standard Solve</strong> (for example because the groove does not fit), the results of the
   units solved before it are shown and the message names the failing unit. The sequence is then not marked as solved
   and the following sequences cannot be run until the error is fixed. Forward and Backward Solve do not return partial results.
+</p>
+<p>
+  In every solve method the error message names the roll pass that failed. For the most common causes it also states
+  the values involved and what to change: the incoming profile is lower than the pass (no height reduction, the rolls
+  cannot bite), the height reduction is larger than the rolls can bite, or the pass is critically overfilled (the
+  profile is wider than the groove contour). Other errors show the underlying PyRolL message.
 </p>
 
 <hr>
@@ -1248,7 +1254,7 @@
 
 <hr>
 <p style="font-size:0.85em; color:#888; margin-top:2em;">
-  Michael Molter &nbsp;|&nbsp; PyRoll GUI — Pass Design Guide &nbsp;|&nbsp; November 2026
+  Michael Molter &nbsp;|&nbsp; PyRoll GUI — Pass Design Guide &nbsp;|&nbsp; December 2026
 </p>
 
 <div class="scroll-nav">

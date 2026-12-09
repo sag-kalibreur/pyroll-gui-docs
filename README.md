@@ -33,6 +33,7 @@ The guides are hosted via **GitHub Pages** and can be viewed directly in any bro
 | [Flat Rolling – Siebel](FlatRolling_Siebel_Method.html) | Siebel friction model and roll force calculation |
 | [Working Diameter – Flat Rolling](FlatRolling_WorkingDiameter_Method.html) | Working radius/diameter correction for flat passes and the Lendl equivalent-height method |
 | [Effective Diameter – Forward Slip](Effective_Diameter_Method.html) | Forward slip and effective diameter from the reduced zone and a temperature-based friction, and the RPM Basis switch |
+| [Backward Solve – Mass Flow](MassFlow_Method.html) | Final velocity from the production data (billet weight, target output, interbillet time, strands) and the velocity limit of the last stand |
 
 ### Complete Reference
 
@@ -71,6 +72,7 @@ pyroll-gui-docs/
 ├── ElectronMenu_Guide.html
 ├── AsymmetricRollPass_Method.html
 ├── Interstand_Tension_Method.html
+├── MassFlow_Method.html
 ├── FlatRolling_Siebel_Method.html
 ├── PyRoll_WebGUI_Complete_Reference.html
 ├── img/                                # Screenshots used in the guides

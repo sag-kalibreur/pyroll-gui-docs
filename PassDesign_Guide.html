@@ -850,11 +850,18 @@
     automatically from the schedule geometry.</td>
     <td>Final Velocity [m/s]</td>
   </tr>
+  <tr>
+    <td><strong>Backward Solve &ndash; Mass Flow</strong></td>
+    <td>A Backward Solve whose final velocity is <em>calculated from the production data</em> instead of being
+    entered: billet weight, target output (t/h), interbillet time, and the number of strands. The production data
+    are entered once for the project in the card <em>Mass Flow &ndash; Production Data</em> (see Section 11.5).</td>
+    <td>Production data (project-wide card)</td>
+  </tr>
 </table>
 
 <h3>11.1 Velocity Continuity</h3>
 <p>
-  All three methods respect the law of mass continuity between passes:
+  All methods respect the law of mass continuity between passes:
 </p>
 <div class="formula-box">
   $$v_1 \cdot A_1 = v_2 \cdot A_2$$
@@ -866,7 +873,7 @@
 
 <h3>11.2 Velocity Seed Requirement</h3>
 <p>
-  For <em>Forward Solve</em> and <em>Backward Solve</em>, every roll pass in the
+  For <em>Forward Solve</em>, <em>Backward Solve</em> and <em>Backward Solve &ndash; Mass Flow</em>, every roll pass in the
   schedule must have a positive velocity seed value (&gt; 0). This allows the solver
   to establish the velocity ratios between stands before iteration. A value of
   <code>1</code> m/s is sufficient as a seed — the solver will scale it automatically.
@@ -939,7 +946,7 @@
 <p>
   The <strong>RPM Basis</strong> selector, next to Disk Element Count, controls which diameter is used
   to convert the simulated rolling velocity into a displayed <em>Roll RPM (actual)</em> / <em>Motor RPM</em>
-  for velocity-defined stands (Standard, Forward, and Backward Solve):
+  for velocity-defined stands (Standard, Forward, Backward, and Backward &ndash; Mass Flow Solve):
 </p>
 
 <img src="img/pass_design_disc_element_count.png" alt="RPM Basis selector next to Disk Element Count in the sequence header toolbar" class="screenshot">
@@ -968,6 +975,34 @@
   the Engine Evaluation follow the switch. See <a href="Effective_Diameter_Method.html">Effective Diameter – Forward Slip</a>
   for the full background and the comparison against PyRolL's built-in neutral-angle model.
 </div>
+
+<h3>11.5 Backward Solve &ndash; Mass Flow</h3>
+<p>
+  With <strong>Backward Solve &ndash; Mass Flow</strong> the final velocity is not typed in but follows from the wanted
+  production. As soon as at least one sequence uses the method, the card <strong>Mass Flow &ndash; Production Data</strong>
+  appears below the solve method selector. It is valid for the whole project and is saved in the project file.
+</p>
+
+<table>
+  <tr><th>Field</th><th>Description</th></tr>
+  <tr><td>Billet Weight by</td><td><em>Weight [kg]</em> (direct input) or <em>Cold Length [m]</em>
+      (the weight is calculated from the In Profile and the cold billet length).</td></tr>
+  <tr><td>Target Output [t/h]</td><td>Wanted production, before yield.</td></tr>
+  <tr><td>Interbillet [s]</td><td>Gap between two billets at the last stand.</td></tr>
+  <tr><td>Yield [%]</td><td>Only reduces the reported practical output, not the velocity.</td></tr>
+  <tr><td>Strands [1&ndash;3]</td><td>Bars leaving the last stand side by side. For sequences in front of a Separating Guide
+      the application uses 1; a project with a Separating Guide needs Strands = 2.</td></tr>
+  <tr><td>Max. Final Velocity [m/s]</td><td>Optional limit of the last stand. Exceeding it shows a warning in the Results tab,
+      the calculation is not aborted.</td></tr>
+</table>
+
+<p>
+  The final area is taken from the last row of the pass table, as in Backward Solve. The sequence is solved up to three times
+  until the mass flow matches the target; the final velocity of every sequence is displayed in the card (last run).
+  Not available in a sequence with an Asymmetric Roll Pass. The result is shown in the card <em>Mass Flow</em> of the
+  Results tab. For the formulas, the iteration and a worked example see
+  <a href="MassFlow_Method.html">Backward Solve &ndash; Mass Flow</a>.
+</p>
 
 <hr>
 

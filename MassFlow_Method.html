@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Backward Solve – Mass Flow</title>
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 24px; color: #222; line-height: 1.7; }
+  h1 { background: #FFDD00; padding: 12px 18px; border-radius: 6px; font-size: 1.5em; display: flex; justify-content: space-between; align-items: center; }
+  h2 { border-left: 5px solid #FFDD00; padding-left: 12px; margin-top: 2em; }
+  h3 { color: #005499; margin-top: 1.5em; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th { background: #FFDD00; padding: 8px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid #ddd; }
+  tr:nth-child(even) td { background: #f9f9f9; }
+  .formula-box { background: #f4f8ff; border: 1px solid #b8d0f0; border-radius: 6px; padding: 14px 20px; margin: 1em 0; }
+  .warn { background: rgba(255,200,0,0.18); border: 1px solid rgba(255,180,0,0.5); border-radius: 4px; padding: 10px 14px; font-style: italic; color: #7a5800; }
+  .info { background: rgba(0,84,153,0.07); border: 1px solid rgba(0,84,153,0.25); border-radius: 4px; padding: 10px 14px; color: #003f73; }
+  .tip  { background: rgba(0,160,80,0.07); border: 1px solid rgba(0,160,80,0.3); border-radius: 4px; padding: 10px 14px; color: #064e2c; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 0.93em; }
+  /* ── Scroll nav buttons ──────────────────────────── */
+  .scroll-nav {
+    position: fixed;
+    right: 24px;
+    bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 9999;
+  }
+  .scroll-nav button {
+    background: #fff;
+    border: 3px solid #FFDD00;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 1em;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    color: #222;
+  }
+  .scroll-nav button:hover { background: #FFDD00; }
+  /* ── Guide navigation bar ───────────────────────── */
+  .guide-nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFDD00;
+    padding: 8px 18px;
+    border-radius: 6px;
+    margin-bottom: 1.5em;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .guide-back-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #222;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95em;
+  }
+  .guide-back-link:hover { text-decoration: underline; }
+  .guide-nav-icon { height: 32px; width: auto; }
+</style>
+</head>
+<body>
+
+<div class="guide-nav-bar">
+  <a href="index.html" class="guide-back-link">&#8592; back to overview</a>
+  <img src="img/pyroll_icon.png" alt="PyRoll" class="guide-nav-icon">
+</div>
+
+<h1>Backward Solve – Mass Flow <img src="img/pyroll_icon.png" style="height:1.8em; opacity:0.85;" alt="PyRoll"></h1>
+<p><em>PyRoll GUI &nbsp;|&nbsp; Date: December 2026</em></p>
+
+<hr>
+
+<h2>1. Introduction</h2>
+<p>
+  With <strong>Backward Solve</strong> the velocity of the bar behind the last stand is an input.
+  In a mill this speed is not chosen freely: it follows from the production that is wanted
+  (tonnes per hour), the billet weight and the gap between two billets. The solve method
+  <strong>Backward Solve &ndash; Mass Flow</strong> derives the final velocity from these production data
+  and then runs an ordinary Backward Solve with it. All roll speeds, roll RPM and motor RPM of the
+  sequence follow from that velocity.
+</p>
+<p>
+  It answers the question: <em>&ldquo;At which speed does the last stand have to run to deliver
+  75 t/h, and how close is that to the limit of the stand?&rdquo;</em>
+</p>
+
+<hr>
+
+<h2>2. Inputs</h2>
+<p>
+  The method is selected per sequence in the <strong>Solve Method</strong> selector of the Pass Design tab.
+  The production data are entered once for the whole project in the card
+  <strong>Mass Flow &ndash; Production Data</strong>, which appears below the selector as long as at least
+  one sequence uses the method.
+</p>
+<table>
+  <tr><th>Field</th><th>Description</th></tr>
+  <tr><td><strong>Billet Weight</strong> [kg]</td>
+      <td>Weight of one billet. Alternatively choose <em>Cold Length [m]</em>: the weight is then calculated from the
+          cold billet length (section 3.1).</td></tr>
+  <tr><td><strong>Target Output</strong> [t/h]</td>
+      <td>Wanted production of the mill, before yield.</td></tr>
+  <tr><td><strong>Interbillet</strong> [s]</td>
+      <td>Gap between two billets at the <em>last</em> stand (the time in which no bar is rolled). Constant.</td></tr>
+  <tr><td><strong>Yield</strong> [%]</td>
+      <td>Share of the rolled material that is sold. It does <em>not</em> change the velocity; it only reduces the
+          reported practical output (section 5).</td></tr>
+  <tr><td><strong>Strands</strong> [1&ndash;3]</td>
+      <td>Number of bars that leave the last stand side by side (slitting). See section 4.</td></tr>
+  <tr><td><strong>Max. Final Velocity</strong> [m/s]</td>
+      <td>Optional limit of the last stand (e.g. 15 m/s). Empty means no check.</td></tr>
+</table>
+<p>
+  The <strong>final area</strong> is taken from the last row of the pass table as in Backward Solve and does not need to be
+  entered separately; the <strong>density</strong> is the density of the In Profile and is only displayed in the card.
+  The velocity fields of the roll passes are placeholders, as for every Forward/Backward Solve.
+</p>
+
+<hr>
+
+<h2>3. Calculation</h2>
+
+<h3>3.1 Billet weight from the cold length</h3>
+<p>
+  If the weight is not known, the card can derive it from the cold billet length:
+</p>
+<div class="formula-box">
+  \[
+    W = \rho \cdot A_{\text{in}} \cdot L_{\text{cold}} \cdot f
+  \]
+  <p style="margin:0.5em 0 0 0; font-size:0.92em;">
+    \(\rho\) = density and \(A_{\text{in}}\) = cross-section area of the In Profile (hot),
+    \(L_{\text{cold}}\) = cold billet length,
+    \(f\) = linear expansion factor cold &rarr; hot of the steel grade at the In Profile temperature
+    (the same table as the cold/hot switcher in the Results tab).
+  </p>
+</div>
+<p>
+  A weight entered directly always takes precedence over the length.
+</p>
+
+<h3>3.2 Final velocity</h3>
+<div class="formula-box">
+  \[
+    t_{\text{cycle}} = \frac{3600 \cdot W}{1000 \cdot \dot{m}_{\text{target}}}, \qquad
+    t_{\text{roll}} = t_{\text{cycle}} - t_{\text{interbillet}}
+  \]
+  \[
+    \dot{m} = \frac{W}{t_{\text{roll}}}, \qquad
+    v_{\text{final}} = \frac{\dot{m}}{n \cdot \rho \cdot A_{\text{out}}}
+  \]
+  <p style="margin:0.5em 0 0 0; font-size:0.92em;">
+    \(W\) = billet weight [kg], \(\dot{m}_{\text{target}}\) = Target Output [t/h],
+    \(t_{\text{cycle}}\) = time from one billet to the next [s],
+    \(t_{\text{roll}}\) = time one billet needs at the last stand [s],
+    \(\dot{m}\) = mass flow while rolling [kg/s],
+    \(n\) = strands, \(\rho\) = density [kg/m&sup3;], \(A_{\text{out}}\) = exit area of the last roll pass [m&sup2;].
+  </p>
+</div>
+<p>
+  The Target Output counts over the whole cycle, including the gap between the billets. During the rolling time
+  the mill therefore has to run faster than the plain average, by the factor \(t_{\text{cycle}} / t_{\text{roll}}\).
+  The velocity is the <em>bar</em> velocity behind the last stand; a forward slip is not needed for it
+  (the RPM Basis <em>Effective Diameter</em> converts it to roll RPM, see
+  <a href="Effective_Diameter_Method.html">Effective Diameter &ndash; Forward Slip</a>).
+</p>
+
+<h3>3.3 Iteration</h3>
+<p>
+  The exit area \(A_{\text{out}}\) is a result of the simulation, and the velocity needed for it depends on it.
+  The sequence is therefore solved up to three times, each with a Backward Solve:
+</p>
+<ol>
+  <li>First run with an estimate of the final area: the stored area of the last run of this sequence, else the usable area
+      of the groove of the last roll pass.</li>
+  <li>The actual exit area of the last pass gives a new velocity.</li>
+  <li>The runs stop as soon as the mass flow \(n \cdot \rho \cdot A_{\text{out}} \cdot v\) agrees with \(\dot{m}\) within
+      0.1&nbsp;%. A repeated run of the same sequence usually needs one run, because the final area of the last run is
+      stored in the project.</li>
+</ol>
+<p>
+  If a Finishing Block (kinematic interstand tension) is the last unit, its exit velocity matches the request only to
+  about 0.2&nbsp;%; the iteration compensates for that. The Backward Solve itself is not changed &mdash; it is simply called
+  with a different final velocity, so every other solve method calculates exactly as before.
+</p>
+
+<hr>
+
+<h2>4. Several Sequences and Strands</h2>
+<p>
+  The production data are valid for the whole project, but the number of strands depends on the position in the mill:
+  in front of a <strong>Separating Guide</strong> there is one bar, behind it two bars side by side (the guide halves the
+  cross-section). The <em>Strands</em> value of the card therefore applies to every sequence whose last roll pass lies
+  behind a Separating Guide (in the same or an earlier sequence); for sequences in front of the guide the application uses 1.
+  Without a Separating Guide in the project the card value applies to all sequences &mdash; this allows to roll one strand of a
+  multi-strand mill as a project of its own (for example the middle strand of a three-strand slitting).
+</p>
+<p>
+  Every sequence that uses the method is solved with its own final area, but with the same mass flow. The sequence
+  summary in the Results tab lists the final area, final velocity and the number of runs of each.
+</p>
+<div class="warn">
+  The Separating Guide always halves the bar (2 strands). If the project contains a Separating Guide, Strands must be set to 2;
+  slitting into three strands with its own groove geometry is not available yet.
+</div>
+
+<hr>
+
+<h2>5. Velocity Limit and Practical Output</h2>
+<p>
+  If a <strong>Max. Final Velocity</strong> is entered, it is checked for the <em>last</em> sequence that uses the method
+  (the finishing stand). At the limit the mill delivers at most
+</p>
+<div class="formula-box">
+  \[
+    t_{\text{roll,min}} = \frac{W}{n \cdot \rho \cdot A_{\text{out}} \cdot v_{\max}}, \qquad
+    \dot{m}_{\max} = \frac{3.6 \cdot W}{t_{\text{roll,min}} + t_{\text{interbillet}}} \quad [\text{t/h}]
+  \]
+</div>
+<p>
+  If the required final velocity is above the limit, the Results tab shows a warning (<em>&ldquo;The target output cannot be
+  reached&rdquo;</em>); the calculation is not aborted. The <strong>practical output</strong> is
+</p>
+<div class="formula-box">
+  \[
+    \dot{m}_{\text{practical}} = \min\left(\dot{m}_{\text{target}},\ \dot{m}_{\max}\right) \cdot \frac{\text{Yield}}{100}
+  \]
+</div>
+<p>
+  The yield only enters here. Without a velocity limit the practical output is the target output times the yield.
+</p>
+
+<hr>
+
+<h2>6. Worked Example</h2>
+<p>
+  160 &times; 160 &times; 11 700 mm billet, <strong>2350 kg</strong>, <strong>75 t/h</strong>, interbillet
+  <strong>5 s</strong>, yield 98&nbsp;%, one strand, density 7850 kg/m&sup3;, exit area of the last pass
+  250&nbsp;mm&sup2;, limit 15 m/s:
+</p>
+<table>
+  <tr><th>Quantity</th><th>Value</th></tr>
+  <tr><td>Cycle time \(t_{\text{cycle}} = 3600 \cdot 2350 / 75000\)</td><td>112.8 s</td></tr>
+  <tr><td>Rolling time \(t_{\text{roll}} = 112.8 - 5\)</td><td>107.8 s</td></tr>
+  <tr><td>Mass flow \(\dot{m} = 2350 / 107.8\)</td><td>21.8 kg/s</td></tr>
+  <tr><td>Final velocity \(v = 21.8 / (7850 \cdot 250 \cdot 10^{-6})\)</td><td>11.1 m/s (74 % of the limit)</td></tr>
+  <tr><td>Billets per hour</td><td>31.9</td></tr>
+  <tr><td>Maximum output at 15 m/s</td><td>99.7 t/h</td></tr>
+  <tr><td>Practical output \(\min(75, 99.7) \cdot 0.98\)</td><td>73.5 t/h</td></tr>
+</table>
+<p>
+  With the same data and a target output of 100 t/h the required velocity would be about 15.0 m/s, i.e. the stand
+  would be at its limit.
+</p>
+
+<hr>
+
+<h2>7. Results</h2>
+<p>
+  After a run the Results tab shows the card <strong>Mass Flow</strong> below the Simulation Configuration:
+</p>
+<ul>
+  <li><strong>Billet Weight</strong> (with the cold length, if the weight was derived from it), <strong>Cycle Time</strong>,
+      <strong>Rolling Time</strong> and <strong>Billets per Hour</strong>.</li>
+  <li><strong>Output</strong> that is actually reached compared with the target, and the <strong>Practical Output</strong>.</li>
+  <li>With a velocity limit: <strong>Velocity Limit Utilization</strong> and <strong>Maximum Output at the Limit</strong>
+      of the last sequence.</li>
+  <li>A table with one row per sequence that used the method: strands, final area, final velocity, density, runs.</li>
+  <li>Warnings if the limit is exceeded or the mass flow was not reached exactly after three runs (run the sequence again:
+      the stored final area is then a better start value).</li>
+</ul>
+<p>
+  The solve method is named in the <em>Simulation Configuration</em> of every export. The Mass Flow card itself is not part of the exports.
+</p>
+
+<hr>
+
+<h2>8. Limits and Notes</h2>
+<ul>
+  <li><strong>Asymmetric Roll Pass:</strong> not available in a sequence with an AsymmetricRollPass (it is always calculated with
+      Standard Solve). Choose another solve method for this sequence.</li>
+  <li><strong>Interbillet:</strong> must be shorter than the cycle time of one billet, otherwise an error message names the values.</li>
+  <li><strong>Strands:</strong> the value enters only the mass balance. The geometry of the pass schedule is not changed
+      (the Separating Guide still halves the bar, see section 4).</li>
+  <li><strong>Computation time:</strong> one to three times the time of a Backward Solve per sequence.</li>
+  <li><strong>Results:</strong> the stand values are those of a Backward Solve with the found final velocity; the solve method of the
+      other sequences and all existing projects are not affected.</li>
+</ul>
+
+<hr>
+<p style="font-size:0.85em; color:#888;">Michael Molter | PyRoll GUI — Backward Solve – Mass Flow</p>
+<div class="scroll-nav">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Scroll to top">&#9650;</button>
+  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Scroll to bottom">&#9660;</button>
+</div>
+</body>
+</html>

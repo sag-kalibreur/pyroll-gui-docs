@@ -114,7 +114,7 @@
 </div>
 
 <h1>Results Guide <img src="img/pyroll_icon.png" style="height:1.8em; opacity:0.85;" alt="PyRoll"></h1>
-<p><em>PyRoll GUI &nbsp;|&nbsp; Date: November 2026</em></p>
+<p><em>PyRoll GUI &nbsp;|&nbsp; Date: December 2026</em></p>
 
 <hr>
 
@@ -123,7 +123,11 @@
   <h2>Table of Contents</h2>
   <ol>
     <li><a href="#overview">Overview</a></li>
-    <li><a href="#sim-config">Simulation Configuration</a></li>
+    <li><a href="#sim-config">Simulation Configuration</a>
+      <ol>
+        <li><a href="#mass-flow">Mass Flow Card</a></li>
+      </ol>
+    </li>
     <li><a href="#results-table">Roll Pass Results Table</a>
       <ol>
         <li><a href="#hot-cold">Hot / Cold Switcher</a></li>
@@ -188,7 +192,7 @@
   <tr><td>Steel Grade</td><td>Material identifier taken from the In Profile tab (e.g. <code>11SMn30</code>).</td></tr>
   <tr><td>Initial Temperature</td><td>Temperature of the bar at the entry of the sequence. For the first sequence this is the temperature of the In Profile tab, for every following sequence the temperature handed over by the sequence before it (equal to the entry temperature of its first unit).</td></tr>
   <tr><td>Spreading Model</td><td>The spreading law used by PyRolL for width calculation (e.g. <em>Marini Spreading</em>, <em>Wusatowski</em>).</td></tr>
-  <tr><td>Solve Method</td><td>Forward Solve, Backward Solve, or Standard Solve — determines the direction of the numerical iteration.</td></tr>
+  <tr><td>Solve Method</td><td>Forward Solve, Backward Solve, Backward Solve – Mass Flow, or Standard Solve — determines the direction of the numerical iteration.</td></tr>
   <tr><td>RPM Basis</td><td><em>Working Diameter</em> (default) or <em>Effective Diameter</em> — selects which diameter is used to convert simulated velocity into Roll RPM / Motor RPM (and the ideal RPM values) for velocity-defined stands. See <a href="Effective_Diameter_Method.html">Effective Diameter – Forward Slip</a> for details.</td></tr>
 </table>
 
@@ -201,6 +205,28 @@
   and every PDF, PowerPoint, HTML and Excel export starts with them. The Coulomb friction coefficient is not
   part of the configuration because it is entered for each pass; it is listed for every pass in the
   <em>Simulation Settings</em> block next to the roll pass plots.
+</p>
+
+<h3 id="mass-flow">2.1 Mass Flow Card</h3>
+<p>
+  If at least one sequence was solved with <strong>Backward Solve &ndash; Mass Flow</strong>, the card <strong>Mass Flow</strong>
+  is shown below the Simulation Configuration cards. It lists the production figures of the project and a row for each sequence
+  that used the method:
+</p>
+<table>
+  <tr><th>Item</th><th>Description</th></tr>
+  <tr><td>Billet Weight</td><td>Entered, or calculated from the cold billet length (shown in brackets).</td></tr>
+  <tr><td>Cycle Time / Rolling Time</td><td>Time from billet to billet, and the same minus the interbillet time.</td></tr>
+  <tr><td>Billets per Hour</td><td>3600 / cycle time.</td></tr>
+  <tr><td>Output / Practical Output</td><td>Output actually reached against the target, and the practical output
+      (limited by the final velocity if a limit is set, times yield).</td></tr>
+  <tr><td>Velocity Limit Utilization / Maximum Output at the Limit</td><td>Only with a Max. Final Velocity; refer to the last sequence that uses the method.</td></tr>
+  <tr><td>Sequence table</td><td>Strands, final area, final velocity, density and number of runs of each sequence.</td></tr>
+</table>
+<p>
+  A warning appears if the target output cannot be reached within the velocity limit, or if the mass flow was not matched
+  exactly after three runs. The card is not part of the exports; the solve method is named in their Simulation Configuration.
+  See <a href="MassFlow_Method.html">Backward Solve &ndash; Mass Flow</a>.
 </p>
 
 <!-- ─── 3. ROLL PASS RESULTS TABLE ────────────────────────── -->

@@ -210,26 +210,31 @@
 <h3 id="mass-flow">2.1 Mass Flow Card</h3>
 <p>
   If at least one sequence was solved with <strong>Backward Solve &ndash; Mass Flow</strong>, the card <strong>Mass Flow</strong>
-  is shown below the Simulation Configuration cards. It lists the production figures of the project and a row for each sequence
-  that used the method:
+  is shown below the Simulation Configuration cards. It lists the production figures of the line and a row for each sequence
+  (with several sequences also those with a fixed velocity, e.g. a roughing mill solved with Backward Solve):
 </p>
 <table>
   <tr><th>Item</th><th>Description</th></tr>
   <tr><td>Billet Weight</td><td>Entered, or calculated from the cold billet length (shown in brackets).</td></tr>
-  <tr><td>Cycle Time / Rolling Time</td><td>Time from billet to billet, and the same minus the interbillet time (with several
-      sequences the rolling time is listed per sequence, because a sequence with a free exit can have its own interbillet).</td></tr>
+  <tr><td>Discharge Interval / Rolling Time</td><td>Cycle time: one billet leaves the furnace every discharge interval; the rolling
+      time is the same minus the interbillet time (with several sequences it is listed per sequence, because a sequence with a free
+      exit or a fixed velocity has its own).</td></tr>
   <tr><td>Billets per Hour</td><td>3600 / cycle time.</td></tr>
   <tr><td>Output / Practical Output</td><td>Output actually reached against the target, and the practical output
-      (limited by the final velocity if a limit is set, times yield).</td></tr>
-  <tr><td>Maximum Output at the Limit / of the Line</td><td>Only with a velocity limit. With several sequences the lowest maximum
-      output of all sequences with a limit, and the sequence that sets it (bottleneck).</td></tr>
-  <tr><td>Sequence table</td><td>Strands, final area, final velocity; with several sequences interbillet and rolling time; with a
-      velocity limit the limit, its utilization (red above 100 %) and the maximum output of the sequence; density and number of
-      runs. The bottleneck is printed in bold.</td></tr>
+      (limited by the bottleneck if the target cannot be reached, times yield).</td></tr>
+  <tr><td>Shortest Discharge Interval</td><td>Only if a sequence limits the line (velocity limit or fixed velocity): the time per
+      billet the slowest sequence needs (rolling time at its limit or fixed velocity plus its minimum gap), and that sequence
+      (bottleneck). A shorter discharge interval makes the billets queue in front of it.</td></tr>
+  <tr><td>Maximum Output at the Limit / of the Line</td><td>3.6 &middot; billet weight / shortest discharge interval.</td></tr>
+  <tr><td>Sequence table</td><td>Solve method (if a sequence has a fixed velocity), strands, final area, final velocity; with several
+      sequences interbillet (fixed velocity: actual gap, minimum in brackets) and rolling time; with a velocity limit the limit and
+      its utilization; shortest interval and maximum output of the sequence; density and number of runs. The bottleneck is printed
+      in bold, values that cannot be reached in orange.</td></tr>
 </table>
 <p>
-  A warning appears if the target output cannot be reached within a velocity limit (it names the sequence and the bottleneck), or if the mass flow was not matched
-  exactly after three runs. The card is not part of the exports; the solve method is named in their Simulation Configuration.
+  A warning appears if the target output cannot be reached (a velocity limit is exceeded, or a sequence with a fixed velocity needs
+  more time per billet than the discharge interval; it names the sequence and the bottleneck), or if the mass flow was not matched
+  exactly after three runs. The same overview is part of every export (see <a href="#export">Export Options</a>).
   See <a href="MassFlow_Method.html">Backward Solve &ndash; Mass Flow</a>.
 </p>
 
@@ -670,11 +675,11 @@
 
 <table>
   <tr><th>Format</th><th>Contents</th></tr>
-  <tr><td>📊 Plots &amp; CSV (ZIP)</td><td>All visible plots as PNG images + results table as CSV, packaged in a ZIP archive.</td></tr>
-  <tr><td>📄 Single HTML</td><td>Self-contained HTML file with the simulation configuration, the results table and all plots embedded as images. Can be opened in any browser without the application.</td></tr>
-  <tr><td>📊 Excel XLSX</td><td>Results table in Excel format with formatted cells and column headers. The sheet <em>Configuration</em> lists the simulation configuration of every sequence.</td></tr>
-  <tr><td>📄 PDF</td><td>Multi-page landscape PDF: configuration page, results table, engine evaluation, and one plot per page.</td></tr>
-  <tr><td>📊 PowerPoint</td><td>PPTX presentation with a title slide (simulation configuration), the results table and one slide per plot, suitable for reporting.</td></tr>
+  <tr><td>📊 Plots &amp; CSV (ZIP)</td><td>All visible plots as PNG images + results table as CSV, packaged in a ZIP archive (with Mass Flow also <em>&hellip;_mass_flow.csv</em>).</td></tr>
+  <tr><td>📄 Single HTML</td><td>Self-contained HTML file with the simulation configuration, the Mass Flow overview (if available), the results table and all plots embedded as images. Can be opened in any browser without the application.</td></tr>
+  <tr><td>📊 Excel XLSX</td><td>Results table in Excel format with formatted cells and column headers. The sheet <em>Configuration</em> lists the simulation configuration of every sequence, the sheet <em>Mass Flow</em> the Mass Flow overview (if available).</td></tr>
+  <tr><td>📄 PDF</td><td>Multi-page landscape PDF: configuration page, Mass Flow page (if available), results table, engine evaluation, and one plot per page.</td></tr>
+  <tr><td>📊 PowerPoint</td><td>PPTX presentation with a title slide (simulation configuration), a Mass Flow slide (if available), the results table and one slide per plot, suitable for reporting.</td></tr>
   <tr><td>📄 JSON</td><td>Full raw PyRolL simulation output as a JSON file. Useful for post-processing or archiving.</td></tr>
 </table>
 

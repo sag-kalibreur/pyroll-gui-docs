@@ -128,19 +128,21 @@
           their own (section 5).</td></tr>
 </table>
 <p>
-  With two or more sequences on the method the card shows an additional table with one row per sequence:
+  With two or more sequences in the project the card shows an additional table with one row per sequence:
 </p>
 <table>
   <tr><th>Column</th><th>Description</th></tr>
   <tr><td><strong>Exit</strong></td>
       <td><em>Coupled to next</em> (default) or <em>Free exit</em> (section 4.2). The last Mass Flow sequence ends the line
-          (<em>End of line</em>).</td></tr>
+          (<em>End of line</em>). A sequence with another solve method shows <em>Fixed velocity</em> and its method
+          (section 5.1).</td></tr>
   <tr><td><strong>Interbillet</strong> [s]</td>
       <td>Only with a free exit: gap between two billets at the last stand of this sequence. Empty means the value of the
-          last stand. Coupled sequences show the value they use.</td></tr>
+          last stand. Coupled sequences show the value they use. For a sequence with a fixed velocity it is the
+          <em>minimum</em> gap that sequence needs between two billets (empty: the value of the last stand).</td></tr>
   <tr><td><strong>Max. Final Velocity</strong> [m/s]</td>
       <td>Optional limit of the last stand of this sequence (empty: no limit). For the last sequence the value of the card
-          above is shown.</td></tr>
+          above is shown. Not used for a sequence with a fixed velocity.</td></tr>
 </table>
 <figure style="margin:1em 0;">
   <img src="img/massflow_card_sequences.png" alt="Mass Flow card with two sequences, the first with a free exit" style="max-width:100%; border:1px solid #ddd;">
@@ -315,6 +317,52 @@
   target output times the yield.
 </p>
 
+<h3>5.1 Discharge interval and sequences with a fixed velocity</h3>
+<p>
+  In steady state one billet leaves the furnace every cycle time; the Results tab calls this the
+  <strong>discharge interval</strong> (\(t_{\text{cycle}}\) from the Target Output). Every sequence has to roll one billet
+  in that time, including the gap at its last stand. A sequence that runs at a velocity entered by hand
+  (Backward, Forward or Standard Solve, e.g. a roughing mill at 1.4 m/s) does not adapt to the cycle. Its rolling time
+  per billet follows from its own result:
+</p>
+<div class="formula-box">
+  \[
+    t_{\text{roll},i} = \frac{W}{n_i \cdot \rho \cdot A_{\text{out},i} \cdot v_{\text{final},i}}, \qquad
+    t_{\text{interval},i} = t_{\text{roll},i} + t_{\text{gap},i}
+  \]
+  <p style="margin:0.5em 0 0 0; font-size:0.92em;">
+    \(A_{\text{out},i}\), \(v_{\text{final},i}\) = exit area and velocity of the last roll pass of the sequence (result),
+    \(t_{\text{gap},i}\) = its minimum interbillet from the card table. For a Mass Flow sequence with a limit
+    \(t_{\text{interval},i} = t_{\text{roll,min}} + t_{\text{interbillet}}\) (section 5); a Mass Flow sequence without a
+    limit adapts to any interval.
+  </p>
+</div>
+<p>
+  The minimum gap of such a sequence is entered in the table of the card (row <em>Fixed velocity</em>):
+</p>
+<figure style="margin:1em 0;">
+  <img src="img/massflow_card_fixed_velocity.png" alt="Mass Flow card with sequence 1 at a fixed velocity (Backward Solve) and its minimum interbillet" style="max-width:100%; border:1px solid #ddd;">
+  <figcaption style="font-size:0.9em; color:#555;">Card <em>Mass Flow &ndash; Production Data</em>: sequence 1 is solved with
+  Backward Solve at 1.4 m/s and needs at least 20 s between two billets; sequence 2 ends the line with Mass Flow.</figcaption>
+</figure>
+<p>
+  The longest of these times is the <strong>shortest discharge interval</strong> of the line, and the sequence that sets it is
+  the bottleneck:
+</p>
+<div class="formula-box">
+  \[
+    t_{\text{interval,min}} = \max_i \, t_{\text{interval},i}, \qquad
+    \dot{m}_{\max} = \frac{3.6 \cdot W}{t_{\text{interval,min}}} \quad [\text{t/h}]
+  \]
+</div>
+<p>
+  A sequence with a fixed velocity that rolls faster than needed simply waits longer between two billets: its actual gap is
+  \(t_{\text{cycle}} - t_{\text{roll},i}\) (shown in the table as <em>Interbillet</em>, with the minimum in brackets).
+  If the discharge interval is shorter than the shortest discharge interval, the billets queue in front of the
+  bottleneck; the Results tab then shows the warning <em>&ldquo;The target output cannot be reached&rdquo;</em> with the
+  time the sequence needs per billet and the discharge interval that is at least required.
+</p>
+
 <hr>
 
 <h2>6. Worked Example</h2>
@@ -356,7 +404,24 @@
 <p>
   The roughing sequence could deliver 230.7 t/h, but the second sequence only 184.3 t/h: the line delivers at most 184.3 t/h,
   180.6 t/h with the yield, and the target of 200 t/h cannot be reached. Coupled to sequence 2 (5 s interbillet), sequence 1
-  would run at 0.555 m/s instead of 0.792 m/s.
+  would run at 0.555 m/s instead of 0.792 m/s. The discharge interval is 55.3 s, the shortest discharge interval of the
+  line 60.0 s (\(3.6 \cdot 3072 / 184.3\)).
+</p>
+<p>
+  <strong>Sequence 1 at a fixed velocity.</strong> The same project, but sequence 1 is solved with <em>Backward Solve</em> at
+  1.4 m/s and needs at least 20 s between two billets (Mass Flow card: <em>Fixed velocity</em>, minimum interbillet 20 s):
+</p>
+<table>
+  <tr><th>Quantity</th><th>Sequence 1 (Backward Solve, 1.4 m/s)</th></tr>
+  <tr><td>Rolling time \(3072 / (7500 \cdot 14\,660 \cdot 10^{-6} \cdot 1.4)\)</td><td>20.0 s</td></tr>
+  <tr><td>Time per billet with the minimum gap</td><td>20.0 + 20 = 40.0 s</td></tr>
+  <tr><td>Maximum output of the sequence \(3.6 \cdot 3072 / 40.0\)</td><td>276.8 t/h</td></tr>
+  <tr><td>Actual gap at the discharge interval of 55.3 s</td><td>35.3 s</td></tr>
+</table>
+<p>
+  Sequence 1 is faster than needed and waits 35.3 s between two billets; the bottleneck remains sequence 2 with 184.3 t/h.
+  At 0.5 m/s, sequence 1 would need 55.9 + 20 = 75.9 s per billet, longer than the discharge interval of 55.3 s: the billets
+  would queue in front of it, and the line would deliver at most 145.7 t/h.
 </p>
 
 <hr>
@@ -366,24 +431,31 @@
   After a run the Results tab shows the card <strong>Mass Flow</strong> below the Simulation Configuration:
 </p>
 <ul>
-  <li><strong>Billet Weight</strong> (with the cold length, if the weight was derived from it), <strong>Cycle Time</strong>,
-      <strong>Billets per Hour</strong>; with one sequence also the <strong>Rolling Time</strong>.</li>
+  <li><strong>Billet Weight</strong> (with the cold length, if the weight was derived from it), <strong>Discharge Interval</strong>
+      (the cycle time: one billet from the furnace every \(t_{\text{cycle}}\)), <strong>Billets per Hour</strong>; with one
+      sequence also the <strong>Rolling Time</strong>.</li>
   <li><strong>Output</strong> that is actually reached compared with the target, and the <strong>Practical Output</strong>.</li>
-  <li>With a velocity limit: <strong>Maximum Output at the Limit</strong>, with several sequences
-      <strong>Maximum Output of the Line</strong> and the bottleneck.</li>
-  <li>A table with one row per sequence that used the method: strands, final area, final velocity, with several sequences
-      interbillet and rolling time, with a velocity limit the limit, its utilization (red above 100&nbsp;%) and the maximum
-      output of the sequence, then density and runs. The bottleneck is printed in bold.</li>
-  <li>Warnings if a limit is exceeded or the mass flow was not reached exactly after three runs (run the sequence again:
-      the stored final area is then a better start value).</li>
+  <li>If a sequence limits the line (velocity limit or fixed velocity): <strong>Shortest Discharge Interval</strong> with the
+      bottleneck, and <strong>Maximum Output at the Limit</strong> (one sequence) or <strong>Maximum Output of the Line</strong>.</li>
+  <li>A table with one row per sequence: with a sequence of another solve method its method, then strands, final area, final
+      velocity, with several sequences interbillet (for a fixed velocity the actual gap and the minimum in brackets) and rolling
+      time, with a velocity limit the limit and its utilization, the shortest interval and the maximum output of the sequence,
+      density and runs. The bottleneck is printed in bold, values that cannot be reached in orange.</li>
+  <li>Warnings if the target output cannot be reached (a limit is exceeded, or a sequence with a fixed velocity needs more
+      time per billet than the discharge interval) or the mass flow was not reached exactly after three runs (run the sequence
+      again: the stored final area is then a better start value).</li>
 </ul>
 <figure style="margin:1em 0;">
   <img src="img/massflow_results_bottleneck.png" alt="Mass Flow card in the Results tab with two sequences and the bottleneck" style="max-width:100%; border:1px solid #ddd;">
-  <figcaption style="font-size:0.9em; color:#555;">Card <em>Mass Flow</em> in the Results tab for the example of section 6:
-  sequence 2 exceeds its limit and is the bottleneck of the line.</figcaption>
+  <figcaption style="font-size:0.9em; color:#555;">Card <em>Mass Flow</em> in the Results tab for the example of section 6 with
+  sequence 1 at a fixed velocity of 1.4 m/s: sequence 2 exceeds its limit and is the bottleneck of the line.</figcaption>
 </figure>
 <p>
-  The solve method is named in the <em>Simulation Configuration</em> of every export. The Mass Flow card itself is not part of the exports.
+  <strong>Exports.</strong> The same overview is part of every export as soon as a sequence was solved with Mass Flow:
+  Results &ndash; PDF (page <em>Mass Flow</em> after the title page), PowerPoint (slide <em>Mass Flow</em>), HTML (below the
+  Simulation Configuration), Excel (sheet <em>Mass Flow</em>) and ZIP (file <em>&hellip;_mass_flow.csv</em>); Pass Plots and
+  Overall Plots &ndash; PDF, PowerPoint and HTML in the same way. The JSON export contains the block <code>mass_flow</code> of
+  every Mass Flow sequence as before. Without a Mass Flow result the exports are unchanged.
 </p>
 
 <hr>

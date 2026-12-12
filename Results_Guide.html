@@ -218,16 +218,22 @@
   <tr><td>Billet Weight</td><td>Entered, or calculated from the cold billet length (shown in brackets).</td></tr>
   <tr><td>Discharge Interval / Rolling Time</td><td>Cycle time: one billet leaves the furnace every discharge interval; the rolling
       time is the same minus the interbillet time (with several sequences it is listed per sequence, because a sequence with a free
-      exit or a fixed velocity has its own).</td></tr>
+      exit or a fixed velocity has its own). The rolling time is the time one billet needs to pass the last stand of the sequence
+      (bar length behind the sequence / final velocity); coupled sequences show the same value, because they carry the same mass
+      flow.</td></tr>
   <tr><td>Billets per Hour</td><td>3600 / cycle time.</td></tr>
   <tr><td>Output / Practical Output</td><td>Output actually reached against the target, and the practical output
       (limited by the bottleneck if the target cannot be reached, times yield).</td></tr>
   <tr><td>Shortest Discharge Interval</td><td>Only if a sequence limits the line (velocity limit or fixed velocity): the time per
       billet the slowest sequence needs (rolling time at its limit or fixed velocity plus its minimum gap), and that sequence
-      (bottleneck). A shorter discharge interval makes the billets queue in front of it.</td></tr>
+      (bottleneck). A shorter discharge interval makes the billets queue in front of it. A Mass Flow sequence without a velocity
+      limit follows any discharge interval and is not included; then the card says <em>limited by</em> instead of
+      <em>bottleneck</em> and names that sequence at the maximum output (e.g. <em>Sequence 2 not included: no velocity
+      limit</em>).</td></tr>
   <tr><td>Maximum Output at the Limit / of the Line</td><td>3.6 &middot; billet weight / shortest discharge interval.</td></tr>
-  <tr><td>Sequence table</td><td>Solve method (if a sequence has a fixed velocity), strands, final area, final velocity; with several
-      sequences interbillet (fixed velocity: actual gap, minimum in brackets) and rolling time; with a velocity limit the limit and
+  <tr><td>Sequence table</td><td>With several sequences the solve method and the exit of each sequence (<em>Mass Flow, coupled</em>,
+      <em>Mass Flow, free exit</em>, <em>Mass Flow, end of line</em>, or <em>Fixed velocity</em> with its method); strands, final
+      area, final velocity; with several sequences interbillet (fixed velocity: actual gap, minimum in brackets) and rolling time; with a velocity limit the limit and
       its utilization; shortest interval and maximum output of the sequence; density and number of runs. The bottleneck is printed
       in bold, values that cannot be reached in orange.</td></tr>
 </table>

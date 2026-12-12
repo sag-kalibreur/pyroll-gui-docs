@@ -362,6 +362,13 @@
   bottleneck; the Results tab then shows the warning <em>&ldquo;The target output cannot be reached&rdquo;</em> with the
   time the sequence needs per billet and the discharge interval that is at least required.
 </p>
+<p>
+  A Mass Flow sequence <em>without</em> a velocity limit adapts to every discharge interval and therefore does not enter this
+  maximum. The shortest discharge interval then only holds as long as that sequence can really run as fast as required. The
+  Results tab says so: <em>limited by Sequence&nbsp;1</em> instead of <em>bottleneck: Sequence&nbsp;1</em>, and
+  <em>Sequence&nbsp;2 not included: no velocity limit</em> at the maximum output of the line. Enter the velocity limit of that
+  sequence to include it.
+</p>
 
 <hr>
 
@@ -423,6 +430,12 @@
   At 0.5 m/s, sequence 1 would need 55.9 + 20 = 75.9 s per billet, longer than the discharge interval of 55.3 s: the billets
   would queue in front of it, and the line would deliver at most 145.7 t/h.
 </p>
+<p>
+  Without the limit of 1.6 m/s, sequence 2 would follow any discharge interval, and sequence 1 would limit the line to
+  40.0 s and 276.8 t/h. The Results tab then shows <em>limited by Sequence&nbsp;1</em> and <em>Sequence&nbsp;2 not included:
+  no velocity limit</em>: at 40.0 s, sequence 2 would have to run at about 2.5 m/s
+  (\(3072 / (7500 \cdot 4\,654 \cdot 10^{-6} \cdot 35.0)\), rolling time 40.0&nbsp;&minus;&nbsp;5&nbsp;s).
+</p>
 
 <hr>
 
@@ -436,10 +449,15 @@
       sequence also the <strong>Rolling Time</strong>.</li>
   <li><strong>Output</strong> that is actually reached compared with the target, and the <strong>Practical Output</strong>.</li>
   <li>If a sequence limits the line (velocity limit or fixed velocity): <strong>Shortest Discharge Interval</strong> with the
-      bottleneck, and <strong>Maximum Output at the Limit</strong> (one sequence) or <strong>Maximum Output of the Line</strong>.</li>
-  <li>A table with one row per sequence: with a sequence of another solve method its method, then strands, final area, final
-      velocity, with several sequences interbillet (for a fixed velocity the actual gap and the minimum in brackets) and rolling
-      time, with a velocity limit the limit and its utilization, the shortest interval and the maximum output of the sequence,
+      bottleneck, and <strong>Maximum Output at the Limit</strong> (one sequence) or <strong>Maximum Output of the Line</strong>.
+      If a Mass Flow sequence has no velocity limit, it is not included: the card then says <em>limited by</em> instead of
+      <em>bottleneck</em> and names that sequence at the maximum output (section 5.1).</li>
+  <li>A table with one row per sequence: with several sequences the solve method and the exit of the sequence
+      (<em>Mass Flow, coupled</em>, <em>Mass Flow, free exit</em>, <em>Mass Flow, end of line</em>, or <em>Fixed velocity</em>
+      with its method), then strands, final area, final velocity, with several sequences interbillet (for a fixed velocity the
+      actual gap and the minimum in brackets) and rolling time (the time one billet needs to pass the last stand of the
+      sequence, i.e. bar length behind the sequence / final velocity; coupled sequences show the same value, because they carry
+      the same mass flow), with a velocity limit the limit and its utilization, the shortest interval and the maximum output of the sequence,
       density and runs. The bottleneck is printed in bold, values that cannot be reached in orange.</li>
   <li>Warnings if the target output cannot be reached (a limit is exceeded, or a sequence with a fixed velocity needs more
       time per billet than the discharge interval) or the mass flow was not reached exactly after three runs (run the sequence

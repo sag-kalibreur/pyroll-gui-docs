@@ -115,15 +115,39 @@
   <tr><td><strong>Target Output</strong> [t/h]</td>
       <td>Wanted production of the mill, before yield.</td></tr>
   <tr><td><strong>Interbillet</strong> [s]</td>
-      <td>Gap between two billets at the <em>last</em> stand (the time in which no bar is rolled). Constant.</td></tr>
+      <td>Gap between two billets at the <em>last</em> stand (the time in which no bar is rolled). Constant.
+          With several Mass Flow sequences the field is called <em>Interbillet, last stand</em>; a sequence with a free exit
+          can have its own value (section 4.2).</td></tr>
   <tr><td><strong>Yield</strong> [%]</td>
       <td>Share of the rolled material that is sold. It does <em>not</em> change the velocity; it only reduces the
           reported practical output (section 5).</td></tr>
   <tr><td><strong>Strands</strong> [1&ndash;3]</td>
       <td>Number of bars that leave the last stand side by side (slitting). See section 4.</td></tr>
   <tr><td><strong>Max. Final Velocity</strong> [m/s]</td>
-      <td>Optional limit of the last stand (e.g. 15 m/s). Empty means no check.</td></tr>
+      <td>Optional limit of the last stand (e.g. 15 m/s). Empty means no check. Further sequences can have a limit of
+          their own (section 5).</td></tr>
 </table>
+<p>
+  With two or more sequences on the method the card shows an additional table with one row per sequence:
+</p>
+<table>
+  <tr><th>Column</th><th>Description</th></tr>
+  <tr><td><strong>Exit</strong></td>
+      <td><em>Coupled to next</em> (default) or <em>Free exit</em> (section 4.2). The last Mass Flow sequence ends the line
+          (<em>End of line</em>).</td></tr>
+  <tr><td><strong>Interbillet</strong> [s]</td>
+      <td>Only with a free exit: gap between two billets at the last stand of this sequence. Empty means the value of the
+          last stand. Coupled sequences show the value they use.</td></tr>
+  <tr><td><strong>Max. Final Velocity</strong> [m/s]</td>
+      <td>Optional limit of the last stand of this sequence (empty: no limit). For the last sequence the value of the card
+          above is shown.</td></tr>
+</table>
+<figure style="margin:1em 0;">
+  <img src="img/massflow_card_sequences.png" alt="Mass Flow card with two sequences, the first with a free exit" style="max-width:100%; border:1px solid #ddd;">
+  <figcaption style="font-size:0.9em; color:#555;">Card <em>Mass Flow &ndash; Production Data</em> for a project with two
+  sequences: sequence 1 has a free exit with 20 s interbillet and a limit of 1.0 m/s, sequence 2 ends the line
+  (5 s, 1.6 m/s).</figcaption>
+</figure>
 <p>
   The <strong>final area</strong> is taken from the last row of the pass table as in Backward Solve and does not need to be
   entered separately; the <strong>density</strong> is the density of the In Profile and is only displayed in the card.
@@ -201,6 +225,8 @@
 <hr>
 
 <h2>4. Several Sequences and Strands</h2>
+
+<h3>4.1 Strands</h3>
 <p>
   The production data are valid for the whole project, but the number of strands depends on the position in the mill:
   in front of a <strong>Separating Guide</strong> there is one bar, behind it two bars side by side (the guide halves the
@@ -209,31 +235,75 @@
   Without a Separating Guide in the project the card value applies to all sequences &mdash; this allows to roll one strand of a
   multi-strand mill as a project of its own (for example the middle strand of a three-strand slitting).
 </p>
-<p>
-  Every sequence that uses the method is solved with its own final area, but with the same mass flow. The sequence
-  summary in the Results tab lists the final area, final velocity and the number of runs of each.
-</p>
 <div class="warn">
   The Separating Guide always halves the bar (2 strands). If the project contains a Separating Guide, Strands must be set to 2;
   slitting into three strands with its own groove geometry is not available yet.
 </div>
 
+<h3>4.2 Coupled sequences and free exit</h3>
+<p>
+  Every sequence that uses the method is solved with its own final area. Whether it also has the same mass flow as the
+  sequences behind it depends on how the bar leaves it:
+</p>
+<ul>
+  <li><strong>Coupled to next</strong> (default): the bar runs from this sequence directly into the next one, it is rolled in
+      both at the same time. Both have the same mass flow, i.e. the same rolling time and the same interbillet as the last
+      stand. This is the behaviour of earlier versions.</li>
+  <li><strong>Free exit</strong>: the bar leaves the sequence completely (e.g. onto a transfer bed or into a free run-out) before the
+      next sequence takes it. The speeds are no longer coupled. The sequence still has to roll one billet per cycle time,
+      because in the long run every sequence delivers the same output, but the gap between two billets at its last stand can
+      be different. With its own interbillet the rolling time and thus the final velocity of the sequence change:</li>
+</ul>
+<div class="formula-box">
+  \[
+    t_{\text{roll},i} = t_{\text{cycle}} - t_{\text{interbillet},i}, \qquad
+    v_{\text{final},i} = \frac{W}{t_{\text{roll},i} \cdot n_i \cdot \rho \cdot A_{\text{out},i}}
+  \]
+  <p style="margin:0.5em 0 0 0; font-size:0.92em;">
+    The cycle time \(t_{\text{cycle}}\) is the same for every sequence (one Target Output for the whole project).
+    A longer gap means a shorter rolling time and a higher velocity.
+  </p>
+</div>
+<p>
+  The out profile of a sequence is handed to the next sequence as before, also with a free exit. Only the velocities are
+  decoupled.
+</p>
+<p>
+  A sequence with a free exit can also run at a velocity entered by hand: choose <em>Backward Solve</em> for it instead of
+  Mass Flow. If a Mass Flow sequence is <em>coupled</em> to a following sequence that has its own velocity (another solve
+  method), the card shows a warning: the mass flow is not continued there, and that velocity is not checked against
+  the production data. Set <em>Free exit</em> if the bar really leaves the sequence, or use Mass Flow for the following
+  sequence as well.
+</p>
+
 <hr>
 
-<h2>5. Velocity Limit and Practical Output</h2>
+<h2>5. Velocity Limit, Bottleneck and Practical Output</h2>
 <p>
-  If a <strong>Max. Final Velocity</strong> is entered, it is checked for the <em>last</em> sequence that uses the method
-  (the finishing stand). At the limit the mill delivers at most
+  The <strong>Max. Final Velocity</strong> of the card is checked for the <em>last</em> sequence that uses the method
+  (the finishing stand). Every other Mass Flow sequence can have a limit of its own in the table of the card
+  (empty: no limit), coupled as well as with a free exit. At its limit a sequence delivers at most
 </p>
 <div class="formula-box">
   \[
     t_{\text{roll,min}} = \frac{W}{n \cdot \rho \cdot A_{\text{out}} \cdot v_{\max}}, \qquad
     \dot{m}_{\max} = \frac{3.6 \cdot W}{t_{\text{roll,min}} + t_{\text{interbillet}}} \quad [\text{t/h}]
   \]
+  <p style="margin:0.5em 0 0 0; font-size:0.92em;">
+    with the strands, exit area and interbillet of that sequence.
+  </p>
 </div>
 <p>
-  If the required final velocity is above the limit, the Results tab shows a warning (<em>&ldquo;The target output cannot be
-  reached&rdquo;</em>); the calculation is not aborted. The <strong>practical output</strong> is
+  In continuous operation the line cannot deliver more than its slowest part. If several sequences have a limit, the one
+  with the lowest \(\dot{m}_{\max}\) is the <strong>bottleneck</strong>, and its value is the maximum output of the line.
+  A faster sequence in front of it, e.g. a roughing mill with a free exit, can work ahead only until the run-out between the
+  two is full; then the billets queue in front of the bottleneck. The calculation is not a time simulation of this buffer, it
+  only shows the output of the line in steady state.
+</p>
+<p>
+  If the required final velocity of a sequence is above its limit, the Results tab shows a warning (<em>&ldquo;The target output
+  cannot be reached&rdquo;</em>) that names the sequence and the bottleneck; the calculation is not aborted. The
+  <strong>practical output</strong> is
 </p>
 <div class="formula-box">
   \[
@@ -241,7 +311,8 @@
   \]
 </div>
 <p>
-  The yield only enters here. Without a velocity limit the practical output is the target output times the yield.
+  with \(\dot{m}_{\max}\) of the bottleneck. The yield only enters here. Without a velocity limit the practical output is the
+  target output times the yield.
 </p>
 
 <hr>
@@ -266,6 +337,27 @@
   With the same data and a target output of 100 t/h the required velocity would be about 15.0 m/s, i.e. the stand
   would be at its limit.
 </p>
+<p>
+  <strong>Two sequences, free exit.</strong> Project with a roughing sequence (4 stands, exit area 14&nbsp;660&nbsp;mm&sup2;)
+  and a second sequence (4 two-roll and 5 three-roll stands, exit area 4&nbsp;654&nbsp;mm&sup2;); billet 183 &times; 183&nbsp;mm,
+  12&nbsp;m cold length, density 7500&nbsp;kg/m&sup3;, i.e. 3072&nbsp;kg; Target Output 200&nbsp;t/h, yield 98&nbsp;%.
+  Sequence&nbsp;1 has a free exit with 20&nbsp;s interbillet and a limit of 1.0&nbsp;m/s, sequence&nbsp;2 ends the line with
+  5&nbsp;s and 1.6&nbsp;m/s:
+</p>
+<table>
+  <tr><th>Quantity</th><th>Sequence 1 (free exit)</th><th>Sequence 2 (end of line)</th></tr>
+  <tr><td>Cycle time</td><td colspan="2" style="text-align:center;">55.3 s (the same for both)</td></tr>
+  <tr><td>Interbillet</td><td>20 s</td><td>5 s</td></tr>
+  <tr><td>Rolling time</td><td>35.3 s</td><td>50.3 s</td></tr>
+  <tr><td>Final velocity</td><td>0.792 m/s</td><td>1.750 m/s</td></tr>
+  <tr><td>Utilization of the limit</td><td>79.2 % of 1.0 m/s</td><td>109.4 % of 1.6 m/s</td></tr>
+  <tr><td>Maximum output at the limit</td><td>230.7 t/h</td><td>184.3 t/h &rarr; bottleneck</td></tr>
+</table>
+<p>
+  The roughing sequence could deliver 230.7 t/h, but the second sequence only 184.3 t/h: the line delivers at most 184.3 t/h,
+  180.6 t/h with the yield, and the target of 200 t/h cannot be reached. Coupled to sequence 2 (5 s interbillet), sequence 1
+  would run at 0.555 m/s instead of 0.792 m/s.
+</p>
 
 <hr>
 
@@ -275,14 +367,21 @@
 </p>
 <ul>
   <li><strong>Billet Weight</strong> (with the cold length, if the weight was derived from it), <strong>Cycle Time</strong>,
-      <strong>Rolling Time</strong> and <strong>Billets per Hour</strong>.</li>
+      <strong>Billets per Hour</strong>; with one sequence also the <strong>Rolling Time</strong>.</li>
   <li><strong>Output</strong> that is actually reached compared with the target, and the <strong>Practical Output</strong>.</li>
-  <li>With a velocity limit: <strong>Velocity Limit Utilization</strong> and <strong>Maximum Output at the Limit</strong>
-      of the last sequence.</li>
-  <li>A table with one row per sequence that used the method: strands, final area, final velocity, density, runs.</li>
-  <li>Warnings if the limit is exceeded or the mass flow was not reached exactly after three runs (run the sequence again:
+  <li>With a velocity limit: <strong>Maximum Output at the Limit</strong>, with several sequences
+      <strong>Maximum Output of the Line</strong> and the bottleneck.</li>
+  <li>A table with one row per sequence that used the method: strands, final area, final velocity, with several sequences
+      interbillet and rolling time, with a velocity limit the limit, its utilization (red above 100&nbsp;%) and the maximum
+      output of the sequence, then density and runs. The bottleneck is printed in bold.</li>
+  <li>Warnings if a limit is exceeded or the mass flow was not reached exactly after three runs (run the sequence again:
       the stored final area is then a better start value).</li>
 </ul>
+<figure style="margin:1em 0;">
+  <img src="img/massflow_results_bottleneck.png" alt="Mass Flow card in the Results tab with two sequences and the bottleneck" style="max-width:100%; border:1px solid #ddd;">
+  <figcaption style="font-size:0.9em; color:#555;">Card <em>Mass Flow</em> in the Results tab for the example of section 6:
+  sequence 2 exceeds its limit and is the bottleneck of the line.</figcaption>
+</figure>
 <p>
   The solve method is named in the <em>Simulation Configuration</em> of every export. The Mass Flow card itself is not part of the exports.
 </p>

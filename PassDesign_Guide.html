@@ -997,6 +997,24 @@
 </table>
 
 <p>
+  With two or more sequences on the method a table below the fields sets each sequence:
+</p>
+<table>
+  <tr><th>Column</th><th>Description</th></tr>
+  <tr><td>Exit</td><td><em>Coupled to next</em> (default: the bar runs straight into the next sequence, same mass flow) or
+      <em>Free exit</em> (the bar leaves the sequence completely before the next one, the speeds are decoupled). The last
+      Mass Flow sequence ends the line.</td></tr>
+  <tr><td>Interbillet [s]</td><td>Only with a free exit: gap between two billets at the last stand of this sequence;
+      empty means the value of the last stand. It sets the velocity of the sequence.</td></tr>
+  <tr><td>Max. Final Velocity [m/s]</td><td>Optional limit of this sequence (empty: no limit). The sequence with the lowest
+      output at its limit is the bottleneck of the line (Results tab).</td></tr>
+</table>
+<p>
+  A sequence with a free exit can also run at a velocity entered by hand: choose <em>Backward Solve</em> for it. If a Mass
+  Flow sequence is coupled to a following sequence with its own velocity, the card shows a warning.
+</p>
+
+<p>
   The final area is taken from the last row of the pass table, as in Backward Solve. The sequence is solved up to three times
   until the mass flow matches the target; the final velocity of every sequence is displayed in the card (last run).
   Not available in a sequence with an Asymmetric Roll Pass. The result is shown in the card <em>Mass Flow</em> of the

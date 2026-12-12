@@ -216,15 +216,19 @@
 <table>
   <tr><th>Item</th><th>Description</th></tr>
   <tr><td>Billet Weight</td><td>Entered, or calculated from the cold billet length (shown in brackets).</td></tr>
-  <tr><td>Cycle Time / Rolling Time</td><td>Time from billet to billet, and the same minus the interbillet time.</td></tr>
+  <tr><td>Cycle Time / Rolling Time</td><td>Time from billet to billet, and the same minus the interbillet time (with several
+      sequences the rolling time is listed per sequence, because a sequence with a free exit can have its own interbillet).</td></tr>
   <tr><td>Billets per Hour</td><td>3600 / cycle time.</td></tr>
   <tr><td>Output / Practical Output</td><td>Output actually reached against the target, and the practical output
       (limited by the final velocity if a limit is set, times yield).</td></tr>
-  <tr><td>Velocity Limit Utilization / Maximum Output at the Limit</td><td>Only with a Max. Final Velocity; refer to the last sequence that uses the method.</td></tr>
-  <tr><td>Sequence table</td><td>Strands, final area, final velocity, density and number of runs of each sequence.</td></tr>
+  <tr><td>Maximum Output at the Limit / of the Line</td><td>Only with a velocity limit. With several sequences the lowest maximum
+      output of all sequences with a limit, and the sequence that sets it (bottleneck).</td></tr>
+  <tr><td>Sequence table</td><td>Strands, final area, final velocity; with several sequences interbillet and rolling time; with a
+      velocity limit the limit, its utilization (red above 100 %) and the maximum output of the sequence; density and number of
+      runs. The bottleneck is printed in bold.</td></tr>
 </table>
 <p>
-  A warning appears if the target output cannot be reached within the velocity limit, or if the mass flow was not matched
+  A warning appears if the target output cannot be reached within a velocity limit (it names the sequence and the bottleneck), or if the mass flow was not matched
   exactly after three runs. The card is not part of the exports; the solve method is named in their Simulation Configuration.
   See <a href="MassFlow_Method.html">Backward Solve &ndash; Mass Flow</a>.
 </p>

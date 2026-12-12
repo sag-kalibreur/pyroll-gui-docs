@@ -277,6 +277,26 @@
   the production data. Set <em>Free exit</em> if the bar really leaves the sequence, or use Mass Flow for the following
   sequence as well.
 </p>
+<p>
+  <strong>Does the exit fit the line?</strong> After a run the card compares the length of the bar behind the sequence,
+  \(L = W / (n \cdot \rho \cdot A_{\text{out}})\), with the way from its last stand to the first stand of the next sequence
+  (sum of the transports, cooling pipes and other units in between, from the result of the last run). It shows a hint if
+</p>
+<ul>
+  <li>the sequence is <em>Coupled to next</em>, but the bar is shorter than the way: the bar leaves the sequence completely
+      before it reaches the next one, so <em>Free exit</em> would match the line;</li>
+  <li>the sequence has a <em>Free exit</em>, but the bar is longer than the way: the bar is in both sequences at the same
+      time, their speeds are coupled, so <em>Coupled to next</em> would match the line.</li>
+</ul>
+<p>
+  The hint does not change the calculation; the sequence is calculated as set. It is shown only in the Pass Design card,
+  not in the Results tab or the exports, and only when both sequences have a result.
+</p>
+<figure style="margin:1em 0;">
+  <img src="img/massflow_card_exit_hint.png" alt="Mass Flow card with the hint that a coupled sequence has a bar shorter than the way to the next sequence" style="max-width:100%; border:1px solid #ddd;">
+  <figcaption style="font-size:0.9em; color:#555;">Both sequences with Mass Flow, sequence 1 coupled: the bar behind
+  sequence 1 (30.3 m) is shorter than the way to sequence 2 (58.1 m), so the card suggests a free exit.</figcaption>
+</figure>
 
 <hr>
 

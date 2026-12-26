@@ -245,6 +245,14 @@
   cannot bite), the height reduction is larger than the rolls can bite, or the pass is critically overfilled (the
   profile is wider than the groove contour). Other errors show the underlying PyRolL message.
 </p>
+<p>
+  After a failed run the row of the failing unit shows a red <strong>Error</strong> label below its number (hover it to read
+  the message). For the three causes above, and when the gap of the first roll pass is not below the height of the
+  incoming profile, the field to change is outlined in red as well: <em>Gap</em>, or
+  <em>Inscribed Circle Diameter (ICD)</em> for a ThreeRollPass. The marks stay until the sequence is run again. They are
+  shown for single units; the sub-passes of a Finishing Block are not marked. The same message is listed under
+  <strong>Simulation Diagnostics</strong> in the Results tab (see the Results Guide).
+</p>
 
 <hr>
 
@@ -846,7 +854,8 @@
     <td><strong>Backward Solve</strong></td>
     <td>The simulation works <em>backwards from a defined exit condition</em> — the
     target final velocity. PyRolL adjusts the entire velocity profile so that the
-    last pass exits at the specified speed. The final cross-section area is determined
+    last pass exits at the specified speed: the entered value is the velocity of the bar behind the
+    last stand. The final cross-section area is determined
     automatically from the schedule geometry.</td>
     <td>Final Velocity [m/s]</td>
   </tr>

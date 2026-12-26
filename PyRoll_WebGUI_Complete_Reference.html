@@ -1288,6 +1288,14 @@ nav.toc a:hover { text-decoration:underline; }
   cannot bite), the height reduction is larger than the rolls can bite, or the pass is critically overfilled (the
   profile is wider than the groove contour). Other errors show the underlying PyRolL message.
 </p>
+<p>
+  After a failed run the row of the failing unit shows a red <strong>Error</strong> label below its number (hover it to read
+  the message). For the three causes above, and when the gap of the first roll pass is not below the height of the
+  incoming profile, the field to change is outlined in red as well: <em>Gap</em>, or
+  <em>Inscribed Circle Diameter (ICD)</em> for a ThreeRollPass. The marks stay until the sequence is run again. They are
+  shown for single units; the sub-passes of a Finishing Block are not marked. The same message is listed under
+  <strong>Simulation Diagnostics</strong> in the Results tab (see the Results Guide).
+</p>
 
 <hr>
 
@@ -1889,7 +1897,8 @@ nav.toc a:hover { text-decoration:underline; }
     <td><strong>Backward Solve</strong></td>
     <td>The simulation works <em>backwards from a defined exit condition</em> — the
     target final velocity. PyRolL adjusts the entire velocity profile so that the
-    last pass exits at the specified speed. The final cross-section area is determined
+    last pass exits at the specified speed: the entered value is the velocity of the bar behind the
+    last stand. The final cross-section area is determined
     automatically from the schedule geometry.</td>
     <td>Final Velocity [m/s]</td>
   </tr>
@@ -3532,6 +3541,7 @@ nav.toc a:hover { text-decoration:underline; }
     <li><a href="#sim-config">Simulation Configuration</a>
       <ol>
         <li><a href="#mass-flow">Mass Flow Card</a></li>
+        <li><a href="#diagnostics">Simulation Diagnostics</a></li>
       </ol>
     </li>
     <li><a href="#results-table">Roll Pass Results Table</a>
@@ -3649,6 +3659,21 @@ nav.toc a:hover { text-decoration:underline; }
   exactly after three runs. The same overview is part of every export (see <a href="#export">Export Options</a>).
   See <a href="MassFlow_Method.html">Backward Solve &ndash; Mass Flow</a>.
 </p>
+
+<h3 id="diagnostics">2.2 Simulation Diagnostics</h3>
+<p>
+  If the last run of a sequence failed, the box <strong>Simulation Diagnostics</strong> appears at the top of the tab, also
+  when there are no results to show. It lists one line per message with its severity (<em>Error</em>), the sequence, the
+  unit that failed and the message text, the same text as in the error notification. If the failing unit is not known
+  (for example when the Mass Flow production data are incomplete), the unit column shows a dash.
+</p>
+<ul>
+  <li>The box disappears when the sequence is run again without an error, and after <em>New</em> or loading a project
+      (the messages are not saved with the project).</li>
+  <li>In the Pass Design tab the failing unit is marked with the same label, and for the common causes the field to change
+      is outlined (see the Pass Design Guide, Section 1.6).</li>
+  <li>The messages are shown in the app only; they are not part of the exports.</li>
+</ul>
 
 <!-- ─── 3. ROLL PASS RESULTS TABLE ────────────────────────── -->
 <h2 id="results-table">3. Roll Pass Results Table</h2>

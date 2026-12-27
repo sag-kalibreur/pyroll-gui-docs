@@ -200,8 +200,8 @@
 <p>
   The Target Output counts over the whole cycle, including the gap between the billets. During the rolling time
   the mill therefore has to run faster than the plain average, by the factor \(t_{\text{cycle}} / t_{\text{roll}}\).
-  The velocity is the <em>bar</em> velocity behind the last stand; a forward slip is not needed for it
-  (the RPM Basis <em>Effective Diameter</em> converts it to roll RPM, see
+  The velocity is the <em>bar</em> velocity behind the last stand, with both settings of the RPM Basis. Roll velocity
+  and Roll RPM follow from it with the forward slip (see
   <a href="Effective_Diameter_Method.html">Effective Diameter &ndash; Forward Slip</a>).
 </p>
 
@@ -439,22 +439,23 @@
   1.4 m/s and needs at least 20 s between two billets (Mass Flow card: <em>Fixed velocity</em>, minimum interbillet 20 s):
 </p>
 <table>
-  <tr><th>Quantity</th><th>Sequence 1 (Backward Solve, 1.4 m/s)</th></tr>
-  <tr><td>Rolling time \(3072 / (7500 \cdot 14\,660 \cdot 10^{-6} \cdot 1.4)\)</td><td>20.0 s</td></tr>
-  <tr><td>Time per billet with the minimum gap</td><td>20.0 + 20 = 40.0 s</td></tr>
-  <tr><td>Maximum output of the sequence \(3.6 \cdot 3072 / 40.0\)</td><td>276.8 t/h</td></tr>
-  <tr><td>Actual gap at the discharge interval of 55.3 s</td><td>35.3 s</td></tr>
+  <tr><th>Quantity</th><th>Sequence 1 (Backward Solve, 1.4 m/s roll velocity)</th></tr>
+  <tr><td>Bar velocity behind the sequence (result, with the forward slip)</td><td>1.418 m/s</td></tr>
+  <tr><td>Rolling time \(3072 / (7500 \cdot 14\,660 \cdot 10^{-6} \cdot 1.418)\)</td><td>19.7 s</td></tr>
+  <tr><td>Time per billet with the minimum gap</td><td>19.7 + 20 = 39.7 s</td></tr>
+  <tr><td>Maximum output of the sequence \(3.6 \cdot 3072 / 39.7\)</td><td>278.6 t/h</td></tr>
+  <tr><td>Actual gap at the discharge interval of 55.3 s</td><td>35.6 s</td></tr>
 </table>
 <p>
-  Sequence 1 is faster than needed and waits 35.3 s between two billets; the bottleneck remains sequence 2 with 184.3 t/h.
-  At 0.5 m/s, sequence 1 would need 55.9 + 20 = 75.9 s per billet, longer than the discharge interval of 55.3 s: the billets
+  Sequence 1 is faster than needed and waits 35.6 s between two billets; the bottleneck remains sequence 2 with 184.3 t/h.
+  At a bar velocity of 0.5 m/s, sequence 1 would need 55.9 + 20 = 75.9 s per billet, longer than the discharge interval of 55.3 s: the billets
   would queue in front of it, and the line would deliver at most 145.7 t/h.
 </p>
 <p>
   Without the limit of 1.6 m/s, sequence 2 would follow any discharge interval, and sequence 1 would limit the line to
-  40.0 s and 276.8 t/h. The Results tab then shows <em>limited by Sequence&nbsp;1</em> and <em>Sequence&nbsp;2 not included:
-  no velocity limit</em>: at 40.0 s, sequence 2 would have to run at about 2.5 m/s
-  (\(3072 / (7500 \cdot 4\,654 \cdot 10^{-6} \cdot 35.0)\), rolling time 40.0&nbsp;&minus;&nbsp;5&nbsp;s).
+  39.7 s and 278.6 t/h. The Results tab then shows <em>limited by Sequence&nbsp;1</em> and <em>Sequence&nbsp;2 not included:
+  no velocity limit</em>: at 39.7 s, sequence 2 would have to run at about 2.5 m/s
+  (\(3072 / (7500 \cdot 4\,654 \cdot 10^{-6} \cdot 34.7)\), rolling time 39.7&nbsp;&minus;&nbsp;5&nbsp;s).
 </p>
 
 <hr>

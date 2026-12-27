@@ -112,7 +112,9 @@
     \dot{V}_j = v_j \cdot A_j
   \]
 </div>
-<p>where \(v_j\) is the exit velocity and \(A_j\) is the exit cross-section area of stand \(j\).</p>
+<p>where \(v_j\) is the exit velocity of the bar (forward slip included, see
+<a href="Effective_Diameter_Method.html">Effective Diameter &ndash; Forward Slip</a>) and \(A_j\) is the exit cross-section
+area of stand \(j\).</p>
 
 <h3>2.2 Tension Percentage (adjacent-stand reference)</h3>
 <p>
@@ -219,10 +221,12 @@
     v_{\text{ideal},j} = \frac{\dot{V}_{\text{ref}}}{A_j}
   \]
   \[
-    n_{\text{ideal},j} = \frac{v_{\text{ideal},j}}{2\,\pi\,r_{\text{work},j}} \cdot 60
+    n_{\text{ideal},j} = \frac{v_{\text{ideal},j}}{\pi\,D_{\text{eff},j}} \cdot 60
   \]
 </div>
 <p>
+  Here \(v_{\text{ideal},j}\) is a velocity of the bar; the effective diameter \(D_{\text{eff},j}\) (working diameter
+  &times; (1 + forward slip)) converts it to the roll speed, with both settings of the RPM Basis.
   This value is shown in the results table as "Roll RPM (ideal, zero tension)" and represents
   the RPM setting that would produce zero interstand tension with the given groove geometry.
 </p>
@@ -233,16 +237,18 @@
 <p>
   For passes inside a <strong>Finishing Block</strong> (fixed gear ratio), the actual roll
   surface velocity is set by the gear ratio and cannot be adjusted individually.
-  The resulting deviation between roll surface velocity and material exit velocity is
-  reported as <em>gear tension</em>:
+  The <em>gear tension</em> compares the volume flux that two neighbouring stands of the block would deliver at
+  their fixed gear ratios:
 </p>
 <div class="formula-box">
   \[
-    v_{\text{roll},j} = n_j / 60 \cdot 2\,\pi\,r_{\text{work},j}
+    z_{\text{gear},j} = \frac{k_j A_j - k_{j+1} A_{j+1}}{k_{j+1} A_{j+1}} \cdot 100\,\%,
+    \qquad k_j = \frac{D_{\text{eff},j}}{i_j}
   \]
-  \[
-    z_{\text{gear},j} = \frac{v_{\text{mat},j} - v_{\text{roll},j}}{v_{\text{mat},j}} \cdot 100\,\%
-  \]
+  <p style="margin:0.5em 0 0 0; font-size:0.92em;">
+    \(i_j\) = gear ratio. A common motor speed cancels out. The effective diameter contains the forward slip, so the
+    result does not depend on the RPM Basis.
+  </p>
 </div>
 <p>
   Corrected free-strand dimensions for block passes are computed the same way as in
@@ -281,7 +287,7 @@
     z_n = \frac{A_{\text{free},n}}{A_n} - 1
   \]
   <p style="margin:0.5em 0 0 0; font-size:0.92em;">
-    \(v_n\) = exit velocity from the roll speed (motor speed / gear ratio),&nbsp;
+    \(v_n\) = roll velocity from motor speed / gear ratio (the bar leaves at \(v_n (1 + s_n)\)),&nbsp;
     \(s_n\) = forward slip of the pass,&nbsp;
     \(A_{\text{free},n}\) = tension-free exit area,&nbsp;
     \(z_n &gt; 0\): tension in front of stand \(n\).

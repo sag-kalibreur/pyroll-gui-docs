@@ -81,23 +81,24 @@
 </div>
 
 <h1>Effective Diameter – Forward Slip <img src="img/pyroll_icon.png" style="height:1.8em; opacity:0.85;" alt="PyRoll"></h1>
-<p><em>PyRoll GUI &nbsp;|&nbsp; Date: October 2026</em></p>
+<p><em>PyRoll GUI &nbsp;|&nbsp; Date: December 2026</em></p>
 
 <hr>
 
 <h2>1. Introduction</h2>
 <p>
-  During rolling, the material at the <strong>neutral point</strong> moves slightly faster than the
-  geometric roll surface speed implied by the working diameter alone — an effect known as
-  <strong>forward slip</strong>. Converting a simulated strip velocity into a real motor/roll RPM
-  without accounting for this effect systematically overstates the rotational speed the roll actually needs.
+  During rolling, the bar leaves the roll gap slightly faster than the roll surface turns at the working
+  diameter, an effect known as <strong>forward slip</strong>. Two velocities therefore belong to every stand:
+  the <strong>roll velocity</strong> \(v_u\) (surface speed of the rolls at the working diameter) and the
+  <strong>bar velocity</strong> \(v_1 = v_u \cdot (1 + \text{FWS})\).
 </p>
 <p>
-  PyRoll WebGUI computes an <strong>Effective Diameter</strong> and the corresponding
-  <strong>Forward Slip</strong> percentage for every <code>TwoRollPass</code> and
-  <code>ThreeRollPass</code> stand, shown in the Results table directly under Working Diameter.
-  The <strong>RPM Basis</strong> switch in Pass Design (default: Working Diameter) allows to compute the
-  Roll RPM and Motor RPM from this effective diameter instead.
+  PyRoll WebGUI calculates the forward slip for every <code>TwoRollPass</code> and <code>ThreeRollPass</code> stand
+  and uses it <strong>in the velocity chain of the simulation</strong>. The mass flow is carried by the bar velocity,
+  the Roll RPM follows from the roll velocity. The Results table shows <strong>Effective Diameter</strong>,
+  <strong>Forward Slip</strong>, <strong>Roll Velocity</strong> and the bar velocities (In/Out Profile Velocity).
+  The <strong>RPM Basis</strong> switch in Pass Design says whether an entered velocity is that of the rolls or of
+  the bar (section 4).
 </p>
 
 <hr>
@@ -147,18 +148,22 @@
   \[
     D_{\text{eff}} = D_w \cdot (1 + \text{FWS}), \qquad
     \text{GF} = D - D_{\text{eff}}, \qquad
-    n = \frac{60\,000 \cdot v}{\pi \cdot D_{\text{eff}}}
+    v_1 = v_u \cdot (1 + \text{FWS})
+  \]
+  \[
+    n = \frac{60\,000 \cdot v_u}{\pi \cdot D_w} = \frac{60\,000 \cdot v_1}{\pi \cdot D_{\text{eff}}}
   \]
 </div>
 <table>
   <tr><th>Symbol</th><th>Meaning</th></tr>
   <tr><td>\(D\)</td><td>Nominal roll diameter (Roll Diameter in the Results table)</td></tr>
   <tr><td>\(r_w\)</td><td>Working radius of PyRolL</td></tr>
-  <tr><td>\(v\)</td><td>Exit speed of the bar [m/s]</td></tr>
+  <tr><td>\(v_u\)</td><td>Roll velocity: surface speed of the rolls at the working diameter [m/s] (Roll Velocity row)</td></tr>
+  <tr><td>\(v_1\)</td><td>Exit velocity of the bar [m/s] (Out Profile Velocity row)</td></tr>
   <tr><td>\(\mu\)</td><td>Friction used for the forward slip, see section 3</td></tr>
   <tr><td>\(D_w\)</td><td>Working diameter of PyRolL ("Working Diameter" row of the Results table); its groove factor is the centroid of the groove contour inside the usable width, the pads do not count (see <a href="FlatRolling_WorkingDiameter_Method.html">Working Diameter</a>, Section 6)</td></tr>
   <tr><td>GF</td><td>Groove Factor: nominal roll diameter minus effective diameter [mm]. This is the deduction a mill control that only receives the nominal diameter has to apply to obtain the effective diameter</td></tr>
-  <tr><td>\(n\)</td><td>Roll speed [rpm] when the effective diameter is used as RPM basis</td></tr>
+  <tr><td>\(n\)</td><td>Roll speed [rpm] (diameters in mm, velocities in m/s)</td></tr>
 </table>
 <div class="info">
   The effective diameter is always the <em>Working Diameter</em> row of the Results table &times; (1 + FWS),
@@ -170,18 +175,24 @@
 <table>
   <tr><th>Input</th><th>Value</th><th>Result</th><th>Value</th></tr>
   <tr><td>Roll diameter \(D\)</td><td>655 mm</td><td>\(h_{0,\text{eq}}\) / \(h_{1,\text{eq}}\)</td><td>183.1 / 139.6 mm</td></tr>
-  <tr><td>Working diameter \(D_w\) (PyRolL)</td><td>602.31 mm</td><td>\(\mu\)</td><td>0.383</td></tr>
-  <tr><td>Bar temperature</td><td>1250 &deg;C</td><td>Forward slip</td><td>1.14 %</td></tr>
-  <tr><td>Exit speed</td><td>0.357 m/s</td><td>\(D_{\text{eff}}\) / Groove Factor</td><td>609.2 mm / 45.8 mm</td></tr>
-  <tr><td></td><td></td><td>Roll RPM (Effective / Working Diameter)</td><td>11.20 / 11.33</td></tr>
+  <tr><td>Working diameter \(D_w\) (PyRolL)</td><td>581.54 mm</td><td>\(\mu\)</td><td>0.383</td></tr>
+  <tr><td>Bar temperature</td><td>1250 &deg;C</td><td>Forward slip</td><td>1.09 %</td></tr>
+  <tr><td>Roll velocity \(v_u\)</td><td>0.3580 m/s</td><td>\(D_{\text{eff}}\) / Groove Factor</td><td>587.9 mm / 67.1 mm</td></tr>
+  <tr><td></td><td></td><td>Bar velocity \(v_1\) / Roll RPM</td><td>0.3619 m/s / 11.76 rpm</td></tr>
 </table>
+<p>
+  The example is the first stand of a sequence solved with Backward Solve, RPM Basis <em>Working Diameter</em>
+  and a final velocity of 0.66 m/s (velocity of the rolls of the last stand). With <em>Effective Diameter</em> the
+  0.66 m/s are the velocity of the bar; velocities and RPM of the sequence are then about 1.35 % lower (the forward
+  slip of the last stand).
+</p>
 
 <hr>
 
 <h2>3. Friction</h2>
 <p>
   The friction used for the forward slip depends on the bar temperature, the roll diameter and the
-  roll speed. It is <strong>independent</strong> of the Coulomb friction coefficient of the pass,
+  roll velocity. It is <strong>independent</strong> of the Coulomb friction coefficient of the pass,
   which continues to be used for roll force, torque and spreading:
 </p>
 <div class="formula-box">
@@ -193,7 +204,7 @@
   <tr><th>Factor</th><th>Value</th></tr>
   <tr><td>\(T\)</td><td>Mean bar temperature at the entry of the pass, per stand, in &deg;C</td></tr>
   <tr><td>\(Q_1\) (roll diameter)</td><td>0.8 for \(D &lt; 250\) mm, otherwise 0.9 (for \(T \ge 400\) &deg;C; below 400 &deg;C \(Q_1 = 1\) for \(D \ge 250\) mm)</td></tr>
-  <tr><td>\(Q_2\) (roll speed)</td><td>1 for \(D &lt; 250\) mm or \(v \le 2\) m/s, otherwise \(0.4 + 0.6\,e^{-0.2\,(v-2)}\)</td></tr>
+  <tr><td>\(Q_2\) (roll velocity)</td><td>1 for \(D &lt; 250\) mm or \(v_u \le 2\) m/s, otherwise \(0.4 + 0.6\,e^{-0.2\,(v_u-2)}\)</td></tr>
 </table>
 <p>
   A colder bar has a higher friction and therefore a higher forward slip; a hotter bar the opposite.
@@ -203,35 +214,36 @@
 
 <h2>4. The "RPM Basis" Switch</h2>
 <p>
-  Pass Design offers a per-sequence <strong>RPM Basis</strong> selector (next to Disk Element Count):
+  The forward slip is <strong>always calculated</strong>. The per-sequence <strong>RPM Basis</strong> selector in Pass
+  Design (next to Disk Element Count) only says what an <strong>entered</strong> velocity refers to:
 </p>
 <table>
-  <tr><th>Option</th><th>Effect</th></tr>
-  <tr><td><strong>Working Diameter</strong> (default)</td><td>Roll RPM / Motor RPM computed from the PyRolL working diameter.</td></tr>
-  <tr><td><strong>Effective Diameter</strong></td><td>Roll RPM / Motor RPM, the ideal RPM (Roll RPM and Motor RPM, zero tension) and the gear tension of Finishing Blocks are computed from the forward-slip-corrected effective diameter (section 2). Stands without a forward slip result use the working diameter.</td></tr>
+  <tr><th>Option</th><th>The entered velocity is that of the &hellip;</th><th>Field label</th></tr>
+  <tr><td><strong>Working Diameter</strong> (default)</td><td><strong>rolls</strong>: the bar velocity follows with the forward slip, \(v_1 = v_u (1 + \text{FWS})\). For mill controls that accept roll speeds only.</td><td><em>Final Velocity (Roll)</em>, <em>Velocity (Roll)</em></td></tr>
+  <tr><td><strong>Effective Diameter</strong></td><td><strong>bar</strong>: roll velocity and Roll RPM follow from it, \(v_u = v_1 / (1 + \text{FWS})\).</td><td><em>Final Velocity (Bar)</em>, <em>Velocity (Bar)</em></td></tr>
 </table>
-<div class="warn">
-  <strong>Scope:</strong> the switch applies to all stands whose velocity is given or solved
-  (Standard Solve with velocity input, Forward and Backward Solve), including Finishing Block
-  sub-passes, whose velocities follow from the entered start/end velocity and the gear ratios.
-  Only a Finishing Block motor RPM prescribed in <em>Standard Solve</em> is used as entered &mdash;
-  that RPM is a hard physical input, not something derived from a simulated velocity that
-  forward slip could correct.
-</div>
+<p>It applies to the final velocity of a Backward Solve and to the velocity entered for a stand in Standard Solve.</p>
 <div class="info">
-  <strong>Does not affect simulated rolling velocity:</strong> PyRolL's own mass-conservation
-  solve always uses the working diameter internally to relate velocity and rotational frequency.
-  This switch only changes how an already-simulated, unchanged velocity is converted into a
-  displayed RPM figure — it does not feed back into profile dimensions, roll force, torque, power,
-  or temperature results. The power and torque values themselves stay PyRolL's values; only the
-  tension-corrected powers use the displayed RPM and are therefore lower by about the forward slip
-  when the effective diameter is the RPM basis.
+  <strong>Without effect</strong> for <em>Forward Solve</em> (the entered value is the velocity of the bar before the
+  first stand), stands with an entered rotational frequency and a Finishing Block motor RPM (the bar velocity follows
+  from the roll speed plus the forward slip) and <em>Backward Solve &ndash; Mass Flow</em> (always the bar, because of
+  the mass flow).
 </div>
 <p>
-  The Engine Evaluation uses the Roll RPM of the Results and therefore follows the RPM Basis. The default
-  is the Working Diameter. We recommend validating the Effective Diameter against real measured motor
-  RPM for your own mill, since forward slip depends strongly on friction, reduction, and contact
-  geometry that vary between mills.
+  <strong>Example:</strong> Backward Solve with 70 m/s and 1.8 % forward slip in the last stand.
+  <em>Working Diameter</em>: rolls 70 m/s, bar 71.3 m/s. <em>Effective Diameter</em>: rolls 68.8 m/s, bar 70 m/s.
+</p>
+<p>
+  Within a sequence solved with Forward, Backward or Backward &ndash; Mass Flow Solve, the Out Profile Velocity of a
+  stand equals the In Profile Velocity of the next one. The velocities of a Backward Solve can therefore be taken
+  over: a Forward Solve started with the In Profile Velocity of the first stand reaches the same final velocity
+  (not with a Separating Guide or a kinematic Finishing Block).
+</p>
+<p>
+  The Engine Evaluation uses the Roll RPM of the Results. We recommend validating the forward slip against measured
+  values of your own mill, since it depends strongly on friction, reduction, and contact geometry that vary between
+  mills. Projects calculated with an earlier version (1.21.0 or older) give different velocities, RPM, power and
+  tensions.
 </p>
 
 <hr>
@@ -239,8 +251,8 @@
 <h2>5. Scope and Validity</h2>
 <ul>
   <li>The forward slip is calculated for <code>TwoRollPass</code> and <code>ThreeRollPass</code> stands.
-      For Asymmetric Roll Passes the Results table shows "&mdash;" and the RPM basis falls back to the
-      working diameter.</li>
+      Asymmetric Roll Passes have no forward slip model: the Results table shows "&mdash;" and their velocities
+      are calculated without forward slip.</li>
   <li>If the entry profile is not thicker than the exit profile (no reduction), the result is left
       undefined ("&mdash;"). The forward slip is never negative.</li>
   <li>The factors of the method were established for round &ndash; oval &ndash; round wire rod rolling.

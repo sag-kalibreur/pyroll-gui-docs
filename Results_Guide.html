@@ -194,7 +194,7 @@
   <tr><td>Initial Temperature</td><td>Temperature of the bar at the entry of the sequence. For the first sequence this is the temperature of the In Profile tab, for every following sequence the temperature handed over by the sequence before it (equal to the entry temperature of its first unit).</td></tr>
   <tr><td>Spreading Model</td><td>The spreading law used by PyRolL for width calculation (e.g. <em>Marini Spreading</em>, <em>Wusatowski</em>).</td></tr>
   <tr><td>Solve Method</td><td>Forward Solve, Backward Solve, Backward Solve – Mass Flow, or Standard Solve — determines the direction of the numerical iteration.</td></tr>
-  <tr><td>RPM Basis</td><td><em>Working Diameter</em> (default) or <em>Effective Diameter</em> — selects which diameter is used to convert simulated velocity into Roll RPM / Motor RPM (and the ideal RPM values) for velocity-defined stands. See <a href="Effective_Diameter_Method.html">Effective Diameter – Forward Slip</a> for details.</td></tr>
+  <tr><td>RPM Basis</td><td><em>Working Diameter</em> (default) or <em>Effective Diameter</em> — says whether an entered velocity is that of the rolls or of the bar. See <a href="Effective_Diameter_Method.html">Effective Diameter – Forward Slip</a> for details.</td></tr>
 </table>
 
 <div class="info">
@@ -290,11 +290,12 @@
   <tr><td>Forward Slip</td><td>%</td><td>Forward slip of the pass, calculated from the equivalent heights (reduced zone for Two-Roll passes), the neutral angle and a temperature-based friction.</td></tr>
   <tr><td>Groove Factor</td><td>mm</td><td>Nominal roll diameter minus Effective Diameter: the deduction a mill control that only receives the nominal diameter has to apply to obtain the effective diameter.</td></tr>
   <tr><td>Forward Slip Friction</td><td>&ndash;</td><td>Friction used for the forward slip: roll diameter and speed factors &times; (1.05 &minus; 0.0005 &times; bar temperature).</td></tr>
-  <tr><td>Roll RPM (actual)</td><td>rpm</td><td>Rotational speed of the roll: strip velocity divided by the Effective Diameter (or the Working Diameter, depending on the RPM Basis). A block motor RPM prescribed in Standard Solve is used as is.</td></tr>
-  <tr><td>Roll RPM (ideal, zero tension)</td><td>rpm</td><td>Ideal RPM calculated for zero interstand tension, based on the same diameter as Roll RPM (actual).</td></tr>
-  <tr><td>Motor RPM (ideal, zero tension)</td><td>rpm</td><td>Ideal motor RPM (after gear ratio) for zero tension condition, based on the same diameter as Roll RPM (actual).</td></tr>
-  <tr><td>In Profile Velocity</td><td>m/s</td><td>Bar speed at the entry of the roll pass.</td></tr>
-  <tr><td>Out Profile Velocity</td><td>m/s</td><td>Bar speed at the exit of the roll pass.</td></tr>
+  <tr><td>Roll RPM (actual)</td><td>rpm</td><td>Rotational speed of the roll: Roll Velocity / (&pi; &times; Working Diameter).</td></tr>
+  <tr><td>Roll Velocity</td><td>m/s</td><td>Surface speed of the rolls at the Working Diameter. The bar leaves the stand faster: Out Profile Velocity = Roll Velocity &times; (1 + Forward Slip).</td></tr>
+  <tr><td>Roll RPM (ideal, zero tension)</td><td>rpm</td><td>Ideal RPM calculated for zero interstand tension, from the ideal bar velocity and the Effective Diameter.</td></tr>
+  <tr><td>Motor RPM (ideal, zero tension)</td><td>rpm</td><td>Ideal motor RPM (after gear ratio) for zero tension condition.</td></tr>
+  <tr><td>In Profile Velocity</td><td>m/s</td><td>Bar speed at the entry of the roll pass (4 decimals).</td></tr>
+  <tr><td>Out Profile Velocity</td><td>m/s</td><td>Bar speed at the exit of the roll pass, forward slip included (4 decimals). Within a sequence solved with Forward, Backward or Mass Flow Solve it equals the In Profile Velocity of the next stand.</td></tr>
   <tr><td>Transport Duration</td><td>s</td><td>Time the bar spends in the transport/cooling sections following this pass (several units in a row are summed; hover for the names). Shown as <em>x.xx s / y.yy m</em>.</td></tr>
   <tr><td>Transport Length</td><td>m</td><td>Length of the transport/cooling sections following this pass (summed).</td></tr>
   <tr><td>Entry Temperature</td><td>°C</td><td>Mean bar temperature entering this pass.</td></tr>
@@ -354,10 +355,8 @@
 </ul>
 
 <div class="info">
-  The <strong>RPM Basis</strong> switch (Working Diameter vs. Effective Diameter) only affects velocity-defined
-  stands (Standard Solve with velocity input, Forward and Backward Solve, including Finishing Block
-  sub-passes). Only a Finishing Block motor RPM prescribed in Standard Solve is used as entered, since
-  that is a hard physical input rather than something derived from a simulated velocity.
+  The <strong>RPM Basis</strong> switch does not change what is calculated, only whether an entered velocity is that of
+  the rolls or of the bar. The motor RPM of a Finishing Block entered in Standard Solve is used as it is.
 </div>
 
 <img class="screenshot" src="img/results_finishing_block_results_table_kinematic.png" alt="Results Table of a Finishing Block with kinematic interstand tension: the row Tension / Compression kinematic shows tension and compression after each stand, a warning marks stands that fill the groove">
@@ -380,7 +379,7 @@
   <tr><td>Typ</td><td>Motor type: <strong>DC</strong> (grey badge) or <strong>AC</strong> (blue badge).</td></tr>
   <tr><td>Assigned Stands</td><td>The roll pass labels that are driven by this engine.</td></tr>
   <tr><td>Max Engine RPM</td><td>Maximum mechanical speed at the roll (engine max RPM after gear ratio).</td></tr>
-  <tr><td>Calculated Engine RPM</td><td>The highest RPM required by any assigned stand in the simulation (based on the Roll RPM of the Results table, i.e. on the selected RPM Basis). Highlighted green (OK) or red (OVERLOAD).</td></tr>
+  <tr><td>Calculated Engine RPM</td><td>The highest RPM required by any assigned stand in the simulation (based on the Roll RPM of the Results table). Printed in red if it is below Base RPM or at / above the maximum RPM of the engine.</td></tr>
   <tr><td>Aggregated Required kW</td><td>Sum of power demands from all stands assigned to this engine.</td></tr>
   <tr><td>Rated kW</td><td>Rated continuous power of the engine as configured.</td></tr>
   <tr><td>Available Power kW</td><td>Derated power available at the actual operating RPM (AC motor characteristic).</td></tr>
@@ -566,7 +565,8 @@
   <li><strong>Out Profile (blue)</strong> — exit velocity.</li>
 </ul>
 <p>
-  The velocity increases continuously from stand to stand (volume conservation).
+  Within a sequence solved with Forward, Backward or Mass Flow Solve the exit velocity of a stand equals the entry
+  velocity of the next one (volume conservation). Each sequence is solved with its own entered velocity.
   This chart is critical for verifying that the RPM schedule is consistent — mismatches
   lead to interstand tension or compression.
 </p>

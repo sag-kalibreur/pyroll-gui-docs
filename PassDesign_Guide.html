@@ -161,7 +161,8 @@
   <tr><td><code>Open</code> / <code>Ctrl+O</code></td><td>Opens an existing project JSON file.</td></tr>
   <tr><td><code>📂 Load</code></td><td>Loads a single pass design (one sequence) from the internal Library or from an XML file on disk. Opens a choice dialog first.</td></tr>
   <tr><td><code>💾 Save</code> (sequence)</td><td>Saves the current sequence as a pass design — either to the Library or as an XML file on disk. Opens a choice dialog first.</td></tr>
-  <tr><td><code>Run Simulation</code></td><td>Validates all inputs and starts the PyRolL backend simulation. Results appear in the <em>Pass Results</em> tab.</td></tr>
+  <tr><td><code>📋 Overview</code></td><td>Opens the <em>Pass Sequence Overview</em>: all units in short form, with groove and gap editable (see Section 1.7).</td></tr>
+  <tr><td><code>Run Simulation</code></td><td>Validates all inputs and starts the PyRolL backend simulation. Results appear in the <em>Pass Results</em> tab. During the calculation the button shows the current iteration and pass, e.g. <em>Iteration 4 · Pass 12/52</em>: a sequence is calculated several times until it converges, so the pass count starts again with each iteration.</td></tr>
 </table>
 
 <h3>1.3 Load and Save Pass Design</h3>
@@ -252,6 +253,30 @@
   <em>Inscribed Circle Diameter (ICD)</em> for a ThreeRollPass. The marks stay until the sequence is run again. They are
   shown for single units; the sub-passes of a Finishing Block are not marked. The same message is listed under
   <strong>Simulation Diagnostics</strong> in the Results tab (see the Results Guide).
+</p>
+
+<h3>1.7 Pass Sequence Overview</h3>
+<p>
+  <code>📋 Overview</code> (top right) opens a window with all sequences in short form: one line per unit with label,
+  groove, gap and a small picture of the pass. Grooves and gaps can be changed directly in this window, without
+  scrolling through the unit rows.
+</p>
+<img class="screenshot" src="img/pass_design_sequence_overview.png" alt="Pass Sequence Overview with the open groove list of stand 2" style="max-width:640px;">
+<ul>
+  <li><strong>Groove:</strong> click the yellow groove name and choose another groove. The list shows the grooves of all
+    libraries that fit the unit type (two-roll or three-roll); the search field finds names and groove types. Arrow keys
+    and <kbd>Enter</kbd> work as well, <kbd>Esc</kbd> closes the list. Gap, roll and orientation of the stand stay as they
+    are, only the groove changes. New grooves are created in the unit row or in the Groove Library tab.</li>
+  <li><strong>Gap / ICD:</strong> overwrite the value and press <kbd>Enter</kbd> or leave the field. <kbd>Esc</kbd> brings
+    back the previous value; an empty or invalid input is not taken over.</li>
+  <li><strong>Finishing Block:</strong> the stands of the block are changed in the same way.</li>
+  <li><strong>Asymmetric Roll Pass:</strong> the grooves are only shown, the gap can be changed.</li>
+</ul>
+<p>
+  Every change goes into Pass Design immediately, there is nothing to confirm when the window is closed.
+  <strong>Undo changes</strong> brings back the state in which the window was opened; it is offered as soon as something
+  has been changed. <strong>Export PNG</strong> saves the overview as a picture. As after every change of the pass design,
+  run the simulation again to update the results.
 </p>
 
 <hr>

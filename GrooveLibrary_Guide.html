@@ -131,6 +131,7 @@
         <li><a href="#import-dxf">Import from DXF</a></li>
       </ol>
     </li>
+    <li><a href="#drawing">Manufacturing Drawing</a></li>
   </ol>
 </nav>
 
@@ -425,6 +426,53 @@
 <div class="info">
   DXF import is suitable for grooves whose shape cannot be described by any of the standard
   PyRoll groove types, such as complex box–oval transitions or manufacturer-specific profiles.
+</div>
+<p>
+  A DXF of a manufacturing drawing (<a href="#drawing">Section 8</a>) can be imported as well:
+  only its layer <code>GROOVE_CONTOUR</code> is read. A drawing without this layer is refused, and so is the
+  drawing of a flat groove (one straight line, nothing to import; add a FlatGroove instead).
+</p>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="drawing">8. Manufacturing Drawing</h2>
+<p>
+  In the preview of a standard groove of a <strong>two-roll pass</strong>, the button
+  <strong>📄 Manufacturing drawing</strong> opens a dimensioned A3 drawing of the groove for the roll shop.
+  The contour is built from exactly the lines and arcs of the groove preview, which PyRolL also uses for the
+  simulation. Exception: for an <strong>edge box groove</strong> the drawing shows the edge box contour of the
+  preview, while the simulation computes an inner box groove with steeper flanks (for example 76° drawn,
+  86° simulated); the dialog shows a warning with both flank angles.
+</p>
+<p><img src="img/groove_library_drawing_box.png" alt="Manufacturing drawing of a box groove" style="max-width:100%; border:1px solid #ccc;"></p>
+<p><strong>Figure 1</strong> Manufacturing drawing of a box groove (neutral template, scale 5:1).</p>
+<h3>Dimensions</h3>
+<ul>
+  <li>Every parameter entered for the groove is dimensioned once with the entered value; values of 0 are left out.
+      The pad angle is no dimension.</li>
+  <li><strong>Usable width</strong> and <strong>depth</strong> are always shown. If they were not entered,
+      they are derived values and printed in parentheses.</li>
+  <li>The usable width is measured between the theoretical corners (flank extended to the roll surface),
+      marked with a small cross.</li>
+  <li>The flank angle is printed in degrees as entered, against the roll surface.</li>
+  <li><strong>Show auxiliary dimensions</strong> adds a derived ground width and flank angle in parentheses.</li>
+</ul>
+<h3>Title block, template and export</h3>
+<p>
+  The title block is filled in the dialog. The title is the groove name until you change it, the general tolerance is
+  <em>ISO 2768-m</em>; texts are printed as entered, scale and sheet format are filled in by the app. A text too long for its field is printed smaller (down to 1.8 mm) and, if it still does not fit,
+  shortened with "..." and a warning. Besides the built-in neutral template, a company template (DXF with block <code>PYROLL_SHEET</code>)
+  can be imported; it is kept in the app. The scale is chosen automatically (10:1 or the next smaller that fits)
+  or set by hand. <strong>Export DXF</strong> saves the drawing with the contour 1:1 in model space and an A3 layout,
+  <strong>Export PDF</strong> one A3 page; both go to the <code>Grooves</code> folder of the project.
+  All grooves of a pass sequence at once: tab Results, <em>Save Results</em>, tile <em>Groove Drawings</em>.
+</p>
+<div class="info">
+  Before every drawing the app checks that the contour is a closed, tangent chain of lines and arcs and that it
+  matches the PyRolL contour. Otherwise the dialog shows the reason instead of a drawing. If a dimension text
+  finds no free place, the drawing is still made and a warning names the dimension. A groove with an undercut
+  (for example a flank angle above 90°) is drawn from its parameters, with a warning: the simulation does not
+  model the undercut (the PyRolL contour leaves out the part that turns back). Not available in this
+  version: imported contours (SplineGroove), three-roll passes and edge box grooves with a curved ground.
 </div>
 
 <hr>

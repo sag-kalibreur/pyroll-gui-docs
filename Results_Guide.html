@@ -159,7 +159,12 @@
         <li><a href="#plot-siebel">Siebel Diagram <span class="badge badge-flat">Flat Pass</span></a></li>
       </ol>
     </li>
-    <li><a href="#export">Export Options</a></li>
+    <li><a href="#export">Export Options</a>
+      <ol>
+        <li><a href="#engineering-report">Engineering Report</a></li>
+        <li><a href="#groove-drawings">Groove Drawings</a></li>
+      </ol>
+    </li>
     <li><a href="#raw-data">Raw Data</a></li>
   </ol>
 </nav>
@@ -688,12 +693,12 @@
   Click <span class="ui-btn ui-btn-yellow">💾 Save Results</span> to open the export dialog.
   Enter a custom filename in the input field to the left of the button before exporting —
   all generated files will use this name as a prefix.
-  Six formats are available:
+  Eight exports are available:
 </p>
 
 <img class="screenshot-half" src="img/results_save_results_button_input_field.png" alt="Filename input field and Save Results button">
 
-<img class="screenshot-half" src="img/results_export_results_type.png" alt="Export Results modal with all six format buttons">
+<img class="screenshot-half" src="img/results_export_results_type.png" alt="Export Results modal with all eight export buttons">
 
 <table>
   <tr><th>Format</th><th>Contents</th></tr>
@@ -703,7 +708,91 @@
   <tr><td>📄 PDF</td><td>Multi-page landscape PDF: configuration page, Mass Flow page (if available), results table, engine evaluation, and one plot per page.</td></tr>
   <tr><td>📊 PowerPoint</td><td>PPTX presentation with a title slide (simulation configuration), a Mass Flow slide (if available), the results table and one slide per plot, suitable for reporting.</td></tr>
   <tr><td>📄 JSON</td><td>Full raw PyRolL simulation output as a JSON file. Useful for post-processing or archiving.</td></tr>
+  <tr><td>📋 Engineering Report</td><td>A4 PDF with the pass schedule, speeds, loads and energy per tonne in English, German or Italian, see <a href="#engineering-report">6.1</a>.</td></tr>
+  <tr><td>📐 Groove Drawings</td><td>Manufacturing drawings of the grooves as PDF and DXF in a ZIP archive, see <a href="#groove-drawings">6.2</a>.</td></tr>
 </table>
+
+<h3 id="engineering-report">6.1 Engineering Report</h3>
+<p>
+  The tile <em>Engineering Report</em> in the export dialog makes an A4 PDF of the pass schedule for the mill or a
+  customer, with two pages per sequence: <em>Pass schedule</em> (roll diameter, gap, height &times; width, area,
+  filling ratio, reduction, temperature) and <em>Speeds and loads</em> (profile speed, working diameter, roll speed,
+  gear ratio, motor speed, elongation, groove factor, roll force, torque, roll and motor power, motor utilization).
+  With several sequences a last page <em>Summary of the sequences</em> follows. The report runs no simulation, it
+  prints the values of the Results tab. It is made with the PyRolL plugin <em>pyroll-engineering-report</em>.
+</p>
+
+<img class="screenshot-half" src="img/results_engineering_report_dialog.png" alt="Dialog of the engineering report with sequence, continuity, language and header texts">
+
+<ul>
+  <li><strong>Sequence:</strong> <em>All sequences</em> (one PDF) or a single one.</li>
+  <li><strong>Continuous:</strong> says for every two neighbouring sequences whether they roll the same bar at the same
+      time (see below).</li>
+  <li><strong>Language:</strong> English, Deutsch or Italiano. The language, the mill and the company are remembered.</li>
+  <li><strong>Product, Rolling Mill, Company:</strong> optional texts for the header.</li>
+  <li><strong>Open after saving</strong> (desktop app): opens the PDF in the PDF program of the system, where it can be
+      printed. The file is saved in the <em>Results</em> folder of the project folder.</li>
+</ul>
+
+<img class="screenshot" src="img/results_engineering_report_pages.png" alt="Pages Speeds and loads and Summary of the sequences of the engineering report">
+
+<h4>Continuous sequences, total power and energy per tonne</h4>
+<p>
+  The powers of two sequences may be added only if both roll at the same time. The app proposes this from the volume
+  flow (area &times; speed): behind the last stand of a sequence and in front of the first stand of the next one it is the
+  same (within 3&nbsp;%) if the bar runs through both without a stop; behind a Separating Guide it is that of one strand.
+  With <em>Backward Solve &ndash; Mass Flow</em> and <em>Free exit</em> the sequences are never continuous. The same
+  volume flow does not prove it: with a long way in between, the bar may have left the first sequence before it enters
+  the second. The dialog shows the reason of each proposal; change the check mark if you know better.
+</p>
+<p>
+  The <strong>energy per tonne</strong> is the power divided by the mass flow of the bar, kWh/t = kW / (t/h). It does not
+  depend on when the sequences roll, so it is added over all of them. It is the forming energy of the stands (motor
+  energy: with the drive efficiency) while the bar is in the mill; idling, heating and auxiliary drives are not included.
+</p>
+
+<h4>Where the values come from</h4>
+<table>
+  <tr><th>Report</th><th>Value of the Results tab</th></tr>
+  <tr><td>Temperature</td><td>Mean temperature at the exit of the pass</td></tr>
+  <tr><td>Profile speed</td><td>Out Profile Velocity (bar, with forward slip)</td></tr>
+  <tr><td>Roll speed</td><td>Roll RPM. The bar leaves the stand faster than the rolls turn, by the forward slip: profile speed = &pi; &middot; working diameter &middot; roll speed &middot; (1 + forward slip)</td></tr>
+  <tr><td>Torque all rolls</td><td>Roll Torque (per roll) &times; number of rolls (2, three-roll passes 3)</td></tr>
+  <tr><td>Roll power</td><td>Power of all rolls, without drive efficiency</td></tr>
+  <tr><td>Gear ratio, motor speed, motor power</td><td>Engine Evaluation. Empty for stands without an engine, for a stand assigned to several engines and for an Asymmetric Roll Pass</td></tr>
+  <tr><td>Motor utilization</td><td>Motor power / available power at that motor speed; only for an engine that drives a single stand</td></tr>
+  <tr><td>Elongation</td><td>Area elongation A<sub>in</sub>/A<sub>out</sub></td></tr>
+  <tr><td>Groove factor</td><td>Roll diameter &minus; working diameter. The row <em>Groove Factor</em> of the Results table uses the effective diameter instead and is therefore smaller</td></tr>
+  <tr><td>Billet size and temperature</td><td>Entry profile of the first unit; for later sequences <em>In profile</em>, the bar handed over from the sequence before</td></tr>
+  <tr><td>Production</td><td>Final area &times; bar speed &times; density &times; number of strands, without a pause between the billets. The <em>Output</em> of the Mass Flow card is lower, because it counts the interbillet time</td></tr>
+</table>
+<p>
+  All dimensions are hot, also when the table shows cold ones, and without the tension correction of the
+  &ldquo;&#8627;&rdquo; rows. Missing values are printed as &ldquo;-&rdquo;, a column without any value is left out. A
+  total is printed only if every stand has a value. Behind a slitting, forces, torques and powers are those of the
+  calculated bar, i.e. of one strand; the report says so in a note.
+</p>
+<div class="tip">
+  The report prints Latin characters only. A character such as &ldquo;&rarr;&rdquo; or a Greek letter in a header text, the
+  steel grade, a stand label or a groove name stops the report with a message that names the field;
+  &ldquo;&Oslash;&rdquo;, &ldquo;&deg;&rdquo; and umlauts are allowed.
+</div>
+
+<h3 id="groove-drawings">6.2 Groove Drawings</h3>
+<p>
+  The tile <em>Groove Drawings</em> makes a dimensioned A3 manufacturing drawing of every groove of one or all sequences
+  and saves them as PDF and DXF in one ZIP file (folder <em>Results</em>). A groove used in several stands is drawn once.
+</p>
+
+<img class="screenshot" src="img/results_groove_drawings_dialog.png" alt="Dialog of the groove drawings with common title block texts and the list of the grooves">
+
+<p>
+  Material, general tolerance, surface, names and dates are entered once for all drawings. The title of each drawing is the
+  groove name and can be changed; the drawing number is free text. Three-roll passes and imported contours
+  cannot be drawn in this version; flat rolls are left out because their drawing would only show a straight line. The
+  dialog lists all of them. Preview, scale, revisions and the import of a company title block
+  are in the tab Groove Library (Groove Library Guide, section 8); an imported title block can be chosen here as well.
+</p>
 
 <!-- ─── 7. RAW DATA ───────────────────────────────────────── -->
 <h2 id="raw-data">7. Raw Data</h2>

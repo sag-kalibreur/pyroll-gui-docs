@@ -156,7 +156,7 @@
 <h3>1.2 Toolbar Actions</h3>
 <table>
   <tr><th>Action</th><th>Description</th></tr>
-  <tr><td><code>+ Add Pass</code></td><td>Adds a new unit row at the bottom of the schedule. The default type is <em>TwoRollPass</em>. The type can be changed via the type selector in the row.</td></tr>
+  <tr><td><code>+ Add Unit</code></td><td>Adds a new unit row at the bottom of the schedule. To add a unit in between, use the <strong>+</strong> button of the unit above it (see Section 1.4). The default type is <em>TwoRollPass</em>. The type can be changed via the type selector in the row.</td></tr>
   <tr><td><code>Save</code> / <code>Ctrl+S</code></td><td>Saves the current project (pass design + input profile) to a JSON file.</td></tr>
   <tr><td><code>Open</code> / <code>Ctrl+O</code></td><td>Opens an existing project JSON file.</td></tr>
   <tr><td><code>📂 Load</code></td><td>Loads a single pass design (one sequence) from the internal Library or from an XML file on disk. Opens a choice dialog first.</td></tr>
@@ -204,6 +204,8 @@
   <li>A <strong>type selector</strong> (left) to switch between unit types</li>
   <li>An <strong>expand / collapse</strong> button to show or hide detailed parameters</li>
   <li>A <strong>delete</strong> button to remove the unit from the schedule</li>
+  <li><strong>▲ ▼</strong> to move the unit up or down, and <strong>+</strong> to add a new unit directly below it. The new unit is an empty
+    <em>TwoRollPass</em> with the next free name (e.g. <em>Unit 12</em>); fill it in or deactivate it before running. For a new first unit, add one below the first and move it up.</li>
   <li>A <strong>Deactivate / Activate</strong> button to exclude the unit from the calculation without deleting it (see Section 1.5)</li>
   <li>The unit's <strong>parameter fields</strong> when expanded</li>
 </ul>
@@ -688,7 +690,8 @@
 
 <h3>9.5 Adding and Removing Sub-Passes</h3>
 <ul>
-  <li><strong>Add Sub-Pass</strong> — appends a new sub-pass at the end of the block</li>
+  <li><strong>+ Add Sub-Pass</strong> — appends a new sub-pass at the end of the block</li>
+  <li><strong>+</strong> next to the arrows of a sub-pass — adds a new sub-pass directly below it; the <strong>+</strong> in the header of the block adds a unit below the block</li>
   <li><strong>× (Remove)</strong> button on each sub-pass row — removes that sub-pass</li>
   <li><strong>Delete Block</strong> — removes the entire FinishingBlock from the schedule</li>
 </ul>

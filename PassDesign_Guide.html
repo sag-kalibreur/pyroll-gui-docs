@@ -252,9 +252,14 @@
   After a failed run the row of the failing unit shows a red <strong>Error</strong> label below its number (hover it to read
   the message). For the three causes above, and when the gap of the first roll pass is not below the height of the
   incoming profile, the field to change is outlined in red as well: <em>Gap</em>, or
-  <em>Inscribed Circle Diameter (ICD)</em> for a ThreeRollPass. The marks stay until the sequence is run again. They are
-  shown for single units; the sub-passes of a Finishing Block are not marked. The same message is listed under
+  <em>Inscribed Circle Diameter (ICD)</em> for a ThreeRollPass. The marks stay until the sequence is run again. The
+  sub-passes of a Finishing Block show the label as well. The same message is listed under
   <strong>Simulation Diagnostics</strong> in the Results tab (see the Results Guide).
+</p>
+<p>
+  A yellow <strong>Warning</strong> label appears at a stand whose results are complete but need a look: the bar is wider
+  than the groove and flows into the roll gap (all solve methods), or a Finishing Block with kinematic interstand tension
+  has more than 3&nbsp;% tension or 2&nbsp;% compression behind the stand (Section 9.6). A warning does not change the calculation.
 </p>
 
 <h3>1.7 Pass Sequence Overview</h3>
@@ -705,23 +710,23 @@
   <li><strong>Post-processing (standard):</strong> The sub-passes are simulated tension-free; the tension, the corrected
     dimensions and the corrected forces are calculated afterwards (see <a href="Interstand_Tension_Method.html">Interstand Tension</a>).</li>
   <li><strong>Kinematic (PyRolL Core, experimental):</strong> The sub-passes run at the speeds fixed by motor and gear ratios.
-    The first stand fixes the volume flux of the block; every following stand receives its exit area from continuity
-    (<em>A&nbsp;=&nbsp;Q&nbsp;/&nbsp;v</em>, width scaled, height kept) and hands this bar on to the next stand. Cross-section, width,
-    spread, forces, torques, power and temperatures of the following stands are therefore calculated for the bar under tension
-    or compression. The Results show the row <em>Tension / Compression kinematic [%]</em> instead of <em>Tension After</em> and the
-    <em>(corrected)</em> rows. Width and area of the bar between two stands under tension: <em>Bar Width</em> and <em>Bar Area</em> of a stand show the bar at its exit, which is the entry of the next stand (<em>A</em> = <em>A</em><sub>exit</sub> &middot; <em>v</em><sub>exit</sub> / <em>v</em><sub>entry,next</sub>, width scaled by the same factor) &mdash; at the same place where the post-processing shows its <em>(corrected)</em> values. The last stand of the block exits freely and shows its own exit. The calculation is not changed, this is how the result is displayed.</li>
+    The first stand fixes the volume flux of the block. Under tension the following stand receives its exit area from continuity
+    (<em>A&nbsp;=&nbsp;Q&nbsp;/&nbsp;v</em>, width scaled, height kept) and hands this narrower bar on. Cross-section, width,
+    spread, forces, torques, power and temperatures of the following stands are therefore calculated for the bar under tension.
+    Compression does not change the bar, it is only reported as a percentage. The Results show the row <em>Tension / Compression kinematic [%]</em> instead of <em>Tension After</em> and the
+    <em>(corrected)</em> rows. Width and area of the bar between two stands under tension: <em>Bar Width</em> and <em>Bar Area</em> of a stand show the bar at its exit, which is the entry of the next stand (<em>A</em> = <em>A</em><sub>exit</sub> &middot; <em>v</em><sub>exit</sub> / <em>v</em><sub>entry,next</sub>, width scaled by the same factor) &mdash; at the same place where the post-processing shows its <em>(corrected)</em> values. With compression and at the last stand of the block the free exit is shown. The calculation is not changed, this is how the result is displayed.</li>
 </ul>
 <p>
   <strong>Roll speeds:</strong> With Standard Solve they follow from <em>Motor RPM</em> and the gear ratios. With Forward / Backward
-  Solve the sequence is solved as usual first; the block is then calculated a second time on one common motor speed, taken from the
-  reference stand of that solve (last stand of the block for Backward, first stand for Forward Solve), and the gear ratios. The speeds of
-  all other stands stay as solved. The calculation time roughly doubles.
+  Solve the sequence is solved as usual first and then calculated again with the block on one common motor speed and its gear ratios.
+  The speeds of the other stands are matched to the block, so the bar enters and leaves it without a jump: in a Backward Solve the
+  final velocity stays, the motor of the block and all stands in front of it follow; in a Forward Solve the incoming velocity stays
+  and everything behind it follows. The calculation time roughly doubles.
 </p>
 <div class="warn">
-  <strong>Limits:</strong> Compression widens the bar. If it then fills the groove by more than 0.2&nbsp;% of its area, the result shows a &#9888;
-  marker; above 2&nbsp;% the calculation stops with an error and the stands solved so far are shown as partial result. The exit area of the block
-  is a result of the roll speeds (a Backward Solve target area is not enforced). Not available in sequences with an Asymmetric Roll Pass; the
-  tension between the block and the following stands is not evaluated. Experimental: not yet validated against measurements.
+  <strong>Limits:</strong> Usual are 0.5 to 3&nbsp;% tension. Above 3&nbsp;% tension or 2&nbsp;% compression the stand in front of it shows a
+  <em>Warning</em> here and a &#9888; in the Results; the calculation does not stop. The exit area of the block
+  is a result of the roll speeds (a Backward Solve target area is not enforced). Not available in sequences with an Asymmetric Roll Pass. Experimental: not yet validated against measurements.
 </div>
 
 <div class="warn">

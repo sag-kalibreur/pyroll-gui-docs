@@ -102,7 +102,7 @@
 </div>
 
 <h1>Pass Design Guide <img src="img/pyroll_icon.png" style="height:1.8em; opacity:0.85;" alt="PyRoll"></h1>
-<p><em>PyRoll GUI &nbsp;|&nbsp; Date: December 2026</em></p>
+<p><em>PyRoll GUI &nbsp;|&nbsp; Date: January 2027</em></p>
 
 <hr>
 
@@ -586,13 +586,17 @@
   <tr><td><code>Value</code></td><td>m or s</td><td>Length or duration of the cooling section.</td></tr>
   <tr><td><code>Inner Diameter</code></td><td>mm</td><td>Inner diameter of the pipe bore (<em>not</em> the gap between workpiece and pipe wall). The pipe is assumed to be circular and concentric with the workpiece; its cross-section must be larger than the workpiece cross-section, otherwise the simulation stops with an error. The water flows through the remaining annular area.</td></tr>
   <tr><td><code>Coolant Temperature</code></td><td>°C</td><td>Inlet temperature of the cooling water. Typical value: 15–25 °C.</td></tr>
-  <tr><td><code>Coolant Volume Flux</code></td><td>m³/h</td><td>Volumetric flow rate of the cooling water through <em>this</em> pipe (not the total flow of the whole water box or plant). Controls the intensity of forced convection.</td></tr>
+  <tr><td><code>Flow defined by</code></td><td>—</td><td><em>Volume flux</em>: enter the flow rate. <em>Nozzle</em>: enter the nozzle value and the water pressure, the flow rate is calculated from them.</td></tr>
+  <tr><td><code>Coolant Volume Flux</code></td><td>m³/h</td><td>Volumetric flow rate of the cooling water through <em>this</em> pipe (not the total flow of the whole water box or plant). Controls the intensity of forced convection. Entered directly, or shown as the result of the nozzle.</td></tr>
+  <tr><td><code>Nozzle Value C</code></td><td>m³/h/√bar</td><td>Flow of the nozzle at 1 bar (only <em>Nozzle</em>): <em>V</em> = <em>C</em> · √<em>p</em>. It belongs to the plant: take it from the nozzle data sheet or from a measured pair of flow and pressure, <em>C</em> = <em>V</em> / √<em>p</em>.</td></tr>
+  <tr><td><code>Pressure</code></td><td>bar</td><td>Water pressure at the nozzle of this pipe (only <em>Nozzle</em>). Example: <em>C</em> = 7 and 4 bar give 14 m³/h.</td></tr>
+  <tr><td><code>Cooling Factor</code></td><td>—</td><td>Calibration factor on the heat transfer coefficient of this pipe. Empty or 1: Wehage model unchanged. Below 1 the pipe cools less, above 1 more.</td></tr>
 </table>
 
 <div class="warn">
   <strong>Calibration:</strong> The heat transfer is calculated with the Wehage model and reacts strongly to the
   flow rate. Compare the resulting <em>Mean Temperature</em> with measured values and adjust the flow rate
-  accordingly. A pyrometer only sees the surface, which is much colder than the mean temperature directly after
+  accordingly, or keep the measured flow rate and adjust the <em>Cooling Factor</em>. A pyrometer only sees the surface, which is much colder than the mean temperature directly after
   the pipe and recovers by conduction within a few metres.
 </div>
 
@@ -610,7 +614,66 @@
   Section 11.3) or reduce the Coolant Volume Flux.
 </p>
 
-<h3>8.2 Difference to Transport</h3>
+<h3>8.2 Entering the water flow</h3>
+<p>
+  The flow of a pipe is entered in one of two ways, chosen in <code>Flow defined by</code>. Both lead to the same
+  calculation: the solver only works with the volume flux of the pipe.
+</p>
+
+<p><strong>Volume flux</strong> (default): enter the flow rate of this pipe directly, for example from a flow meter.
+  Projects from earlier versions use this setting.</p>
+<img class="screenshot" src="img/pass_design_cooling_pipe.png" alt="CoolingPipe unit with the flow defined by volume flux">
+
+<p><strong>Nozzle</strong>: enter the <em>Nozzle Value C</em> and the water <em>Pressure</em> at the nozzle.
+  The flow rate is shown in the grey field below and cannot be edited there.</p>
+<img class="screenshot" src="img/pass_design_cooling_pipe_nozzle.png" alt="CoolingPipe unit with the flow defined by nozzle value and pressure">
+
+<div class="formula-box">
+  V = C · √p &nbsp;&nbsp; (V in m³/h, p in bar)
+</div>
+
+<p>
+  <strong>Finding C:</strong> <em>C</em> is the flow of the nozzle at 1&nbsp;bar. Take it from the data sheet of the nozzle,
+  or calculate it from a measured pair of flow and pressure of the same pipe, <em>C</em> = <em>V</em> / √<em>p</em>.
+  Example: 21&nbsp;m³/h measured at 2.25&nbsp;bar give <em>C</em> = 21 / 1.5 = 14, and at 4&nbsp;bar the same nozzle
+  delivers 28&nbsp;m³/h. With several measurements use the mean value. <em>C</em> differs strongly between plants,
+  nozzle types and valve positions, so there is no default value.
+</p>
+
+<h3>8.3 Modelling a water box</h3>
+<p>
+  A water box usually consists of several short pipes with gaps between them. Enter it as it is built:
+</p>
+<ol>
+  <li>One <em>CoolingPipe</em> per cooling pipe, with its own length, inner diameter and flow.</li>
+  <li>A <em>Transport</em> unit for each air gap, for the way to the next box and for pipes that are switched off
+    (a CoolingPipe needs a flow greater than 0).</li>
+  <li>Wipers (stripper nozzles) that use a relevant amount of water as short CoolingPipes.</li>
+</ol>
+<p>The <strong>+</strong> button of a unit inserts a new unit below it.</p>
+
+<h3>8.4 Calibrating with measured temperatures</h3>
+<p>
+  The Wehage model can cool more or less strongly than a particular plant. The <em>Cooling Factor</em> multiplies the
+  heat transfer coefficient of the pipe, so the measured geometry and water flow stay in the project.
+</p>
+<ol>
+  <li>Take measurements of one bar or one stable period: temperature in front of and behind the cooling section,
+    water flows and rolling speed.</li>
+  <li>Use material data for the hot state (specific heat capacity, thermal conductivity) in the In Profile, they
+    change the result noticeably.</li>
+  <li>Check the temperature in front of the cooling section first. If it does not match with the water off, correct
+    the model there before changing the factor.</li>
+  <li>Compare the measured value of a pyrometer with <em>Surface Temperature</em> at the same place, not with
+    <em>Mean Temperature</em>.</li>
+  <li>Change the <em>Cooling Factor</em> (the same value for all pipes of the plant) until the temperatures match:
+    below 1 if the calculation is too cold, above 1 if it is too warm. The temperature reacts less than
+    proportionally to the factor.</li>
+  <li>Check the factor with a second dimension or speed before relying on it. Repeat the calibration after changing
+    the <em>Disk Element Count</em>.</li>
+</ol>
+
+<h3>8.5 Difference to Transport</h3>
 <p>
   Unlike a <em>Transport</em> unit (air cooling, low heat extraction), a <em>CoolingPipe</em>
   uses forced convection with water, resulting in heat transfer coefficients typically
@@ -1355,7 +1418,7 @@
 
 <hr>
 <p style="font-size:0.85em; color:#888; margin-top:2em;">
-  Michael Molter &nbsp;|&nbsp; PyRoll GUI — Pass Design Guide &nbsp;|&nbsp; December 2026
+  Michael Molter &nbsp;|&nbsp; PyRoll GUI — Pass Design Guide &nbsp;|&nbsp; January 2027
 </p>
 
 <div class="scroll-nav">

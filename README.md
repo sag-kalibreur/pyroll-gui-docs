@@ -17,6 +17,7 @@ The guides are hosted via **GitHub Pages** and can be viewed directly in any bro
 | [In Profile Guide](InProfile_Guide.html) | Define the input profile geometry, steel grade, and temperature |
 | [Pass Design Guide](PassDesign_Guide.html) | Configure roll pass sequences and groove geometry |
 | [Engine Configuration Guide](EngineConfiguration_Guide.html) | Select and configure PyRoll simulation engines |
+| [Water Boxes Guide](WaterBoxes_Guide.html) | Build water boxes from cooling tubes, wipers and air gaps, and match them with measured temperatures |
 | [Groove Library Guide](GrooveLibrary_Guide.html) | Manage the built-in groove library |
 | [Groove Calculator Guide](GrooveCalculator_Guide.html) | Calculate a full pass-by-pass elongation distribution for Round↔Oval or Square↔Diamond groove series |
 | [Results Guide](Results_Guide.html) | Simulation results, charts, tables, and export options |
@@ -48,6 +49,7 @@ PyRoll WebGUI is a desktop application built with **React**, **Electron**, and a
 **Key features:**
 - Interactive pass design with groove library
 - Multiple PyRoll engine configurations
+- Water cooling with water boxes (cooling tubes, wipers, air gaps)
 - Simulation results with plots, tables, and export (PNG, PDF, PPTX, HTML, ZIP, DXF)
 - Pass cross-section visualizations (2D, 3D, Lendl pillar method)
 - Asymmetric roll pass support
@@ -65,6 +67,7 @@ pyroll-gui-docs/
 ├── InProfile_Guide.html
 ├── PassDesign_Guide.html
 ├── EngineConfiguration_Guide.html
+├── WaterBoxes_Guide.html
 ├── GrooveLibrary_Guide.html
 ├── Results_Guide.html
 ├── PassPlots_Guide.html

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<title>Water Boxes Guide – PyRoll GUI</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; max-width: 960px; margin: 40px auto; padding: 0 24px; color: #222; line-height: 1.7; }
+  h1 { background: #FFDD00; padding: 12px 18px; border-radius: 6px; font-size: 1.5em; color: #222; display: flex; justify-content: space-between; align-items: center; }
+  h2 { border-left: 5px solid #FFDD00; padding-left: 12px; margin-top: 2em; }
+  h3 { color: #005499; margin-top: 1.5em; }
+  h4 { color: #333; margin-top: 1.2em; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; }
+  th { background: #FFDD00; padding: 8px 12px; text-align: left; color: #222; }
+  td { padding: 8px 12px; border-bottom: 1px solid #ddd; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9f9f9; }
+  .formula-box { background: #f4f8ff; border: 1px solid #b8d0f0; border-radius: 6px; padding: 14px 20px; margin: 1em 0; font-family: 'Courier New', monospace; font-size: 0.95em; }
+  .warn  { background: rgba(255,200,0,0.18); border: 1px solid rgba(255,180,0,0.5);  border-radius: 4px; padding: 10px 14px; font-style: italic; color: #7a5800; margin: 0.8em 0; }
+  .info  { background: rgba(0,84,153,0.07);  border: 1px solid rgba(0,84,153,0.25);  border-radius: 4px; padding: 10px 14px; color: #003f73; margin: 0.8em 0; }
+  .tip   { background: rgba(0,160,80,0.07);  border: 1px solid rgba(0,160,80,0.3);   border-radius: 4px; padding: 10px 14px; color: #064e2c; margin: 0.8em 0; }
+  code { background: #f0f0f0; padding: 2px 6px; border-radius: 3px; font-size: 0.93em; }
+  .ui-btn { display: inline-flex; align-items: center; gap: 5px; background: #f8f9fa; border: 1px solid #ced4da; border-radius: 5px; padding: 3px 10px; font-size: 0.88em; font-family: 'Segoe UI', Arial, sans-serif; color: #333; vertical-align: middle; white-space: nowrap; box-shadow: 0 1px 2px rgba(0,0,0,0.06); pointer-events: none; }
+  .ui-btn-yellow { background: #FFDD00; border-color: #c9a800; color: #222; font-weight: bold; }
+  .ui-btn-red    { background: #c62828; border-color: #8e0000; color: #fff; font-weight: bold; }
+  ul { margin: 0.4em 0 0.8em 1.4em; }
+  li { margin-bottom: 0.3em; }
+  img.screenshot      { max-width: 100%; border: 1px solid #ccc; border-radius: 6px; margin: 1.2em 0; box-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+  img.screenshot-half { max-width: 55%; border: 1px solid #ccc; border-radius: 6px; margin: 1.2em 0; box-shadow: 0 2px 8px rgba(0,0,0,0.10); display: block; }
+  nav.toc { background: #fafafa; border: 1px solid #ddd; border-radius: 6px; padding: 16px 24px; margin-bottom: 2em; }
+  nav.toc h2 { margin-top: 0; border: none; padding: 0; font-size: 1em; color: #222; }
+  nav.toc ol { margin: 0.4em 0 0 1.2em; }
+  nav.toc li { margin-bottom: 0.2em; }
+  nav.toc a { color: #005499; text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+
+  /* ── Guide navigation bar ───────────────────────── */
+  .guide-nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFDD00;
+    padding: 8px 18px;
+    border-radius: 6px;
+    margin-bottom: 1.5em;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .guide-back-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #222;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95em;
+  }
+  .guide-back-link:hover { text-decoration: underline; }
+  .guide-nav-icon { height: 32px; width: auto; }
+
+  /* ── Scroll nav buttons ──────────────────────────── */
+  .scroll-nav {
+    position: fixed;
+    right: 24px;
+    bottom: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 9999;
+  }
+  .scroll-nav button {
+    background: #fff;
+    border: 3px solid #FFDD00;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 1em;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    color: #222;
+  }
+  .scroll-nav button:hover { background: #FFDD00; }
+
+  @media print {
+    h2 { break-before: page; }
+    h2:first-of-type { break-before: auto; }
+    h3, h4 { break-after: avoid; }
+    p { orphans: 3; widows: 3; }
+    table, .formula-box, .warn, .info, .tip { break-inside: avoid; }
+    tr { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+</style>
+</head>
+<body>
+
+<div class="guide-nav-bar">
+  <a href="index.html" class="guide-back-link">&#8592; back to overview</a>
+  <img src="img/pyroll_icon.png" alt="PyRoll" class="guide-nav-icon">
+</div>
+
+<h1>Water Boxes Guide <img src="img/pyroll_icon.png" style="height:1.8em; opacity:0.85;" alt="PyRoll"></h1>
+<p><em>PyRoll GUI &nbsp;|&nbsp; Date: January 2027</em></p>
+<hr>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#wb-overview">Overview</a></li>
+    <li><a href="#wb-quick-start">Quick Start</a></li>
+    <li><a href="#wb-card">The Card of a Water Box</a></li>
+    <li><a href="#wb-parts">Tubes, Wipers and Air Gaps</a></li>
+    <li><a href="#wb-pass-design">Use in Pass Design</a></li>
+    <li><a href="#wb-library">Library and JSON File</a></li>
+    <li><a href="#wb-calculation">What is Calculated</a></li>
+    <li><a href="#wb-results">Reading the Results</a></li>
+    <li><a href="#wb-calibration">Matching Measured Temperatures</a></li>
+    <li><a href="#wb-messages">Messages</a></li>
+  </ol>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-overview">1. Overview</h2>
+<p>
+  A water box of a wire rod or bar mill is a row of short cooling tubes with air gaps between them and wipers
+  that blow or wash the water off the bar. In the tab <strong>💧 Water Boxes</strong> you build each box once as it
+  stands in the mill. In Pass Design a single unit of the type <strong>WaterBox</strong> then stands for the whole box.
+</p>
+<p>The advantage over single <em>CoolingPipe</em> and <em>Transport</em> units:</p>
+<ul>
+  <li>The pass schedule stays short: one unit per box instead of six to eight.</li>
+  <li>Pressure, water temperature, inner diameter and cooling factor are entered once for the box.</li>
+  <li>Tubes are switched on and off with one click and keep their values.</li>
+  <li>A complete cooling line can be saved in a library and loaded into other projects.</li>
+</ul>
+<p>
+  Changes apply at once, there is no save button on the card. All boxes are saved in the project file
+  (<code>Ctrl+S</code>). Projects from earlier versions open without water boxes and give the same results as before,
+  unless they contain <em>CoolingPipe</em> units (see <a href="#wb-calculation">Section 7</a>).
+</p>
+
+<img class="screenshot" src="img/water_boxes_tab.png" alt="Tab Water Boxes with two boxes, the first one open">
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-quick-start">2. Quick Start</h2>
+<p>Example: a box with three tubes of 0.7&nbsp;m and a wiper, two tubes in use.</p>
+<ol>
+  <li>Open the tab <strong>Water Boxes</strong> and click <span class="ui-btn ui-btn-yellow">+ Add Water Box</span>.
+    The new box is called <em>WB1</em> and contains one tube and one air gap.</li>
+  <li>Enter the values that apply to the whole box: <em>Pressure</em> 4&nbsp;bar, <em>Water Temperature</em> 25&nbsp;°C,
+    <em>Inner Diameter</em> 25&nbsp;mm.</li>
+  <li>Enter the nozzle value <em>C</em> of Tube 1, for example 12. The column <em>Flow</em> shows
+    12 · √4 = 24&nbsp;m³/h.</li>
+  <li>Click <span class="ui-btn">+ 🚿 Tube</span> and <span class="ui-btn">+ 💨 Air</span> until the box is complete. A new
+    tube takes the values of the tube before it. Add the wiper with <span class="ui-btn">+ 💦 Wiper</span>.</li>
+  <li>Switch off the tube that is not in use with the check box in the column <em>Water</em>.</li>
+  <li>Change to <strong>Pass Design</strong>, insert a unit at the right place with the <strong>+</strong> button of the unit
+    in front of it, choose the type <em>WaterBox</em> and select <em>WB1</em>.</li>
+  <li>Add <em>Transport</em> units for the air in front of and behind the box and run the simulation.</li>
+</ol>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-card">3. The Card of a Water Box</h2>
+<img class="screenshot" src="img/water_boxes_card.png" alt="Card of a water box with the values of the box, the scheme and the table of its parts">
+
+<h3>3.1 Header</h3>
+<table>
+  <tr><th>Element</th><th>Meaning</th></tr>
+  <tr><td>▾ / ▸</td><td>Opens or closes the card. With more than three boxes the tab starts with closed cards;
+    <em>Expand All</em> / <em>Collapse All</em> in the top bar changes all of them.</td></tr>
+  <tr><td>Name</td><td>Name of the box, must be unique.</td></tr>
+  <tr><td>Summary</td><td>Length of the box, tubes in use, water of the tubes and of the wipers, for example
+    <em>2.80 m · 2 of 3 tubes on · 48.0 m³/h · wipers 9.8 m³/h</em>.</td></tr>
+  <tr><td>Used by …</td><td>Units in Pass Design that use this box.</td></tr>
+  <tr><td>▲ ▼</td><td>Changes the order of the cards. It has no effect on the calculation, the place in the line comes from
+    Pass Design.</td></tr>
+  <tr><td>⧉</td><td>Copies the box with all its parts, useful for a line of equal boxes.</td></tr>
+  <tr><td>Trash can</td><td>Deletes the box after a confirmation that names the units using it.</td></tr>
+</table>
+
+<h3>3.2 Scheme</h3>
+<p>
+  The bar below the header shows the box in rolling direction from left to right, each part in proportion to its
+  length. Dark blue: tube with water. Light blue: wiper with water. Empty: air gap. Hatched: switched off.
+  Point at a part to see its name and length.
+</p>
+
+<h3>3.3 Values of the box</h3>
+<table>
+  <tr><th>Field</th><th>Unit</th><th>Description</th></tr>
+  <tr><td>Pressure</td><td>bar</td><td>Water pressure at the nozzles, for all tubes and wipers without an own value.</td></tr>
+  <tr><td>Water Temperature</td><td>°C</td><td>Inlet temperature of the cooling water, default 25&nbsp;°C.</td></tr>
+  <tr><td>Inner Diameter</td><td>mm</td><td>Inner diameter of the tube inserts. It must be larger than the bar; the water flows
+    through the ring between bar and insert. Enter the insert that is really mounted, it changes the result: for the same
+    flow the model gives a larger insert more heat transfer (bar 12.7&nbsp;mm, insert 30 instead of 25&nbsp;mm: about 19&nbsp;% more).</td></tr>
+  <tr><td>Cooling Factor</td><td>—</td><td>Factor on the calculated heat transfer to the water, for the calibration against
+    measured temperatures. Empty = 1.</td></tr>
+  <tr><td>Environment Temperature</td><td>°C</td><td>Of the air gaps and of everything that is switched off, default 20&nbsp;°C.</td></tr>
+  <tr><td>Heat Transfer Coefficient Air</td><td>W/(m²·K)</td><td>Of the air gaps and of everything that is switched off, default 15.</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-parts">4. Tubes, Wipers and Air Gaps</h2>
+<p>
+  The table of the card lists the parts from the entry to the exit of the box. They are numbered by kind (<em>Tube 1</em>,
+  <em>Air 1</em>, <em>Tube 2</em> …). The buttons at the end of a row move, copy or delete the part.
+</p>
+<table>
+  <tr><th>Column</th><th>Description</th></tr>
+  <tr><td>Water</td><td>On or off. A part that is switched off keeps all its values and is calculated as an air gap of the
+    same length.</td></tr>
+  <tr><td>Length [m]</td><td>Length of the part. For a tube the length of the water-filled section, for a wiper the short
+    section that is wetted by its water.</td></tr>
+  <tr><td>Flow defined by</td><td><em>Nozzle</em> (default): the flow comes from <em>C</em> and the pressure.
+    <em>Volume Flux</em>: the flow is entered directly, for example from a flow meter.</td></tr>
+  <tr><td>C [m³/h/√bar]</td><td>Nozzle value: flow of the nozzle at 1&nbsp;bar.</td></tr>
+  <tr><td>Pressure [bar]</td><td>Only if this part differs from the box. The grey number is the value of the box.</td></tr>
+  <tr><td>Flow [m³/h]</td><td>Water of this part: calculated from the nozzle, or the input field with <em>Volume Flux</em>.</td></tr>
+  <tr><td>Inner Ø [mm]</td><td>Only if this part differs from the box.</td></tr>
+  <tr><td>Cool. Factor</td><td>Only if this part differs from the box. Useful for wipers, which often cool differently from tubes.</td></tr>
+</table>
+
+<div class="formula-box">
+  V = C · √p &nbsp;&nbsp; (V in m³/h, p in bar)
+</div>
+<p>
+  <strong>Finding C:</strong> take it from the data sheet of the nozzle or calculate it from a measured flow and the
+  pressure at the same time, <em>C</em> = <em>V</em> / √<em>p</em>. Example: 24&nbsp;m³/h at 4&nbsp;bar give <em>C</em> = 24 / 2 = 12. With
+  5&nbsp;bar the same nozzle delivers 12 · √5 = 26.8&nbsp;m³/h. As long as the nozzle is not worn or blocked, <em>C</em> stays the same. If
+  it drops between two measurements, the nozzle or the flow meter should be checked.
+</p>
+
+<div class="tip">
+  <strong>Grey numbers</strong> in empty fields are the values of the box that apply to this part. To return to the value
+  of the box, delete the own value.
+</div>
+<div class="info">
+  <strong>Wipers:</strong> a wiper without a flow value is calculated as air. Wipers that use a relevant amount of water
+  also cool the bar and should get their flow. Water wipers often have their own pressure: enter it in the row of the wiper.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-pass-design">5. Use in Pass Design</h2>
+<p>
+  Add a unit, choose the type <strong>WaterBox</strong> and select the box. The unit shows the summary of the box and takes its
+  name as label, as long as you have not entered another one.
+</p>
+
+<img class="screenshot" src="img/pass_design_water_box.png" alt="Units in Pass Design: transport, WaterBox WB1, transport, WaterBox WB2">
+
+<ul>
+  <li><span class="ui-btn ui-btn-yellow">💧 Edit Water Box</span> opens the card of the box. The values can only be changed there.</li>
+  <li>The air between two boxes, and between a box and the next stand, is a <em>Transport</em> unit. The air
+    <em>inside</em> the box belongs to the box.</li>
+  <li>The same box can be used by several units, for example in two sequences. A change of the card then applies to all of them.
+    If two boxes have different settings, copy the card.</li>
+  <li>A deactivated WaterBox unit is left out completely, including its length. To calculate a box without water, switch
+    its tubes and wipers off instead.</li>
+  <li>The <em>Pass Sequence Overview</em> shows the box with its summary.</li>
+  <li>The single unit <em>CoolingPipe</em> is still available (Pass Design Guide, Section 8).</li>
+</ul>
+
+<h3>Example of a cooling line</h3>
+<table>
+  <tr><th>Unit</th><th>Type</th><th>Length</th></tr>
+  <tr><td>Stand 2</td><td>TwoRollPass</td><td>—</td></tr>
+  <tr><td>Air 2</td><td>Transport</td><td>2 m</td></tr>
+  <tr><td>WB1</td><td>WaterBox</td><td>2.8 m (from the card)</td></tr>
+  <tr><td>Air 3</td><td>Transport</td><td>1 m</td></tr>
+  <tr><td>WB2</td><td>WaterBox</td><td>2.8 m (from the card)</td></tr>
+  <tr><td>Air 4</td><td>Transport</td><td>20 m, temperature equalization</td></tr>
+  <tr><td>Stand 3</td><td>TwoRollPass</td><td>—</td></tr>
+</table>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-library">6. Library and JSON File</h2>
+<p>
+  <span class="ui-btn">💾 Save</span> stores <strong>all boxes of the project as one set</strong> under a name: a plant, or a plant
+  with the settings of one dimension. <span class="ui-btn">📂 Load</span> shows the sets of the library.
+</p>
+
+<img class="screenshot-half" src="img/water_boxes_library_load.png" alt="Load Water Boxes: a set of the library with its boxes, each with a check box">
+
+<ul>
+  <li>Select a set and remove the check mark of the boxes you do not want to load.</li>
+  <li>A box with the <strong>same name</strong> as one in the project replaces it. The units in Pass Design stay connected, so a
+    saved set of another dimension changes the whole cooling line in one step.</li>
+  <li>Boxes with other names are added.</li>
+  <li><em>Save as JSON File…</em> and <em>Load JSON File…</em> do the same with a file, for a colleague or another computer. The
+    dialog starts in the subfolder <code>Water Boxes</code> of the project folder.</li>
+</ul>
+<div class="info">
+  The library belongs to this computer and is independent of the project. The boxes of a project are always saved in the
+  project file as well, so a colleague needs only the project file to calculate it.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-calculation">7. What is Calculated</h2>
+<p>
+  Before the calculation each WaterBox unit is replaced by its parts: a tube or wiper with water becomes a
+  <em>CoolingPipe</em>, an air gap or a part without water becomes a <em>Transport</em>. Parts without water next to each other
+  are combined into one Transport, which saves calculation time. The result is the same as with these units entered by hand.
+</p>
+<ul>
+  <li><strong>Tubes and wipers:</strong> heat transfer to the flowing water with the Wehage model, multiplied by the
+    <em>Cooling Factor</em>. It depends on the flow, the inner diameter, the speed of water and bar, and the surface temperature. Water alone is a
+    weak lever: 20&nbsp;% more gives about 10&nbsp;% more heat transfer, twice the water about 40&nbsp;%.</li>
+  <li><strong>Air gaps:</strong> convection with the air coefficient of the box and heat radiation.</li>
+  <li><strong>Inside the bar:</strong> heat conduction between concentric rings. The surface cools down strongly in the tube
+    and is heated up again from the core in the air behind it.</li>
+</ul>
+
+<div class="info">
+  <strong>Finer temperature calculation with water cooling:</strong> a sequence with at least one active <em>CoolingPipe</em>, tube or
+  wiper is calculated with 20 temperature rings over the cross section instead of 11. This describes the steep
+  temperature drop below the surface better. The calculation of such a sequence takes about a quarter longer, and its results
+  differ slightly from version 1.26 and earlier. Sequences without water cooling are unchanged.
+</div>
+<div class="tip">
+  <strong>Calculation time:</strong> every tube with water is an own step. For first trials of a long cooling line reduce the
+  <em>Disk Element Count</em> in the sequence header (for example to 10) and repeat the final calculation with 30.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-results">8. Reading the Results</h2>
+<p>
+  The best view of a cooling line is the <strong>Temperature Profile Along Rolling Line</strong> in the tab Results: core, mean and
+  surface temperature over the length. Every tube shows as a sharp drop of the surface, followed by its recovery in the air.
+  Point at the mean temperature to read it. The diagram <strong>Temperature Profile per Step</strong> below it prints the three temperatures
+  at the end of every unit and every part of a box.
+</p>
+
+<img class="screenshot" src="img/results_temperature_water_boxes.png" alt="Temperature along the rolling line with two water boxes">
+
+<ul>
+  <li>The parts carry the name of the unit and of the part, for example <em>WB1 › Tube 2</em>. Combined parts are
+    named together, for example <em>WB1 › Air 2 + Tube 3 + Air 3</em>.</li>
+  <li>In the results table the time and length up to the next stand contain the boxes. Point at the value to see the
+    names of the units; a box is listed once.</li>
+  <li>To read the temperature at a pyrometer, let a <em>Transport</em> end exactly at its position. The surface temperature of
+    this unit in <em>Temperature Profile per Step</em> is the value to compare.</li>
+</ul>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-calibration">9. Matching Measured Temperatures</h2>
+<p>
+  The Wehage model can cool more or less strongly than a particular plant. The <em>Cooling Factor</em> adapts the calculation
+  while the measured geometry, pressures and flows stay in the project.
+</p>
+<ol>
+  <li><strong>Collect the data of one stable period:</strong> which valves were open, pressure and flow of each box, bar speed
+    and the surface temperatures of the pyrometers. Use averages over the bar without its head and tail.</li>
+  <li><strong>Enter speed and distances first.</strong> The time in the tube determines the cooling as much as the water does.</li>
+  <li><strong>Check the line without water,</strong> if such a recording exists. If the calculated surface does not fit there, correct
+    the entry temperature or the material data, not the cooling factor.</li>
+  <li><strong>Set the factor of the boxes</strong> so that the surface fits at the pyrometer behind a long air section. Use the same
+    factor for all tubes of the plant. Below 1 the tubes cool less, above 1 more.</li>
+  <li><strong>Wipers</strong> can get their own factor in their row, if recordings with only wipers in use are available.</li>
+  <li><strong>Check with a second dimension or speed</strong> before you rely on the factor.</li>
+</ol>
+<div class="warn">
+  Compare with the <em>surface</em> temperature, never with the mean temperature, and not directly behind a tube: the surface
+  recovers by 100&nbsp;K and more within the first metres, and water or steam disturbs the pyrometer there.
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<h2 id="wb-messages">10. Messages</h2>
+<p>A problem of a box is shown on its card and at the unit in Pass Design. The simulation starts only when it is solved.</p>
+<table>
+  <tr><th>Message</th><th>What to do</th></tr>
+  <tr><td><em>Please select a water box.</em></td><td>The unit has no box, or its box was deleted. Select one in Pass Design.</td></tr>
+  <tr><td><em>Another water box has the same name.</em></td><td>Rename one of the boxes.</td></tr>
+  <tr><td><em>Tube 1: Inner Diameter must be &gt; 0.</em></td><td>Enter the diameter for the box or in the row of the tube.</td></tr>
+  <tr><td><em>Tube 1: Nozzle Value C and Pressure must be &gt; 0.</em></td><td>One of both is missing. The pressure can come from the box.</td></tr>
+  <tr><td><em>Tube 1: Volume Flux must be &gt; 0. Switch the tube off if no water runs.</em></td><td>Enter the flow or switch the tube off.</td></tr>
+  <tr><td>The inner diameter is too small for the bar</td><td>Reported by the simulation: the insert must be larger than the
+    bar at this place. Check the diameter and the position of the box in the line.</td></tr>
+  <tr><td><em>… the cooling is too strong for the current number of disk elements</em></td><td>Increase the <em>Disk Element
+    Count</em> in the sequence header (for example to 100) or check the flow. Usual tubes work with the default of 30.</td></tr>
+</table>
+
+<hr>
+<p style="font-size:0.85em; color:#888;">Michael Molter | PyRoll GUI – Water Boxes Guide | January 2027</p>
+
+<div class="scroll-nav">
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Scroll to top">&#9650;</button>
+  <button onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})" title="Scroll to bottom">&#9660;</button>
+</div>
+
+</body>
+</html>

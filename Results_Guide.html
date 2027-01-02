@@ -114,7 +114,7 @@
 </div>
 
 <h1>Results Guide <img src="img/pyroll_icon.png" style="height:1.8em; opacity:0.85;" alt="PyRoll"></h1>
-<p><em>PyRoll GUI &nbsp;|&nbsp; Date: December 2026</em></p>
+<p><em>PyRoll GUI &nbsp;|&nbsp; Date: January 2027</em></p>
 
 <hr>
 
@@ -309,7 +309,7 @@
   <tr><td>Motor RPM (ideal, zero tension)</td><td>rpm</td><td>Ideal motor RPM (after gear ratio) for zero tension condition.</td></tr>
   <tr><td>In Profile Velocity</td><td>m/s</td><td>Bar speed at the entry of the roll pass (4 decimals).</td></tr>
   <tr><td>Out Profile Velocity</td><td>m/s</td><td>Bar speed at the exit of the roll pass, forward slip included (4 decimals). Within a sequence solved with Forward, Backward or Mass Flow Solve it equals the In Profile Velocity of the next stand.</td></tr>
-  <tr><td>Transport Duration</td><td>s</td><td>Time the bar spends in the transport/cooling sections following this pass (several units in a row are summed; hover for the names). Shown as <em>x.xx s / y.yy m</em>.</td></tr>
+  <tr><td>Transport Duration</td><td>s</td><td>Time the bar spends in the transport/cooling sections following this pass (several units in a row are summed; hover for the names, a water box is listed once). Shown as <em>x.xx s / y.yy m</em>.</td></tr>
   <tr><td>Transport Length</td><td>m</td><td>Length of the transport/cooling sections following this pass (summed).</td></tr>
   <tr><td>Entry Temperature</td><td>°C</td><td>Mean bar temperature entering this pass.</td></tr>
   <tr><td>Core Temperature</td><td>°C</td><td>Core temperature of the outgoing profile.</td></tr>
@@ -502,11 +502,13 @@
   <li>
     <strong>Temperature Profile Along Rolling Line</strong> — continuous temperature curves (Core, Mean, Surface)
     plotted against the position [m] along the rolling line. Transport sections are visible as gradual
-    cooling curves; roll passes appear as short drops (surface) and slight rises (core).
+    cooling curves; roll passes appear as short drops (surface) and slight rises (core). Every tube of a water box
+    appears as a sharp drop of the surface temperature that recovers in the air behind it.
   </li>
   <li>
     <strong>Temperature Profile per Step</strong> — the same three temperatures shown discretely per roll pass
-    and transport step. This format makes it easy to read off exact temperatures at each pass entry/exit.
+    and transport step. This format makes it easy to read off exact temperatures at each pass entry/exit. The parts of a water box are listed
+    with the name of the box, for example <em>WB1 › Tube 2</em>.
   </li>
 </ul>
 <p>

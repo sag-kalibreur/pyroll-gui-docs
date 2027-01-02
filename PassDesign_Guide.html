@@ -318,6 +318,10 @@
     <td>Water cooling section — models forced convection cooling in a pipe</td>
   </tr>
   <tr>
+    <td><span class="badge badge-cool">WaterBox</span></td>
+    <td>A whole water box with its tubes, wipers and air gaps, defined in the tab <em>Water Boxes</em> (see Section 8.3)</td>
+  </tr>
+  <tr>
     <td><span class="badge badge-fb">FinishingBlock</span></td>
     <td>Motor-driven block of multiple mechanically linked roll passes</td>
   </tr>
@@ -608,9 +612,17 @@
   80&nbsp;K for very strong cooling. Cooling sections calibrated with an earlier version should be checked again.
 </div>
 
+<div class="info">
+  <strong>Finer temperature calculation:</strong> a sequence with at least one active CoolingPipe (or a tube or wiper of a water box
+  with water) is calculated with 20 temperature rings over the cross section instead of 11, because the temperature drops
+  steeply below the surface. Compared with version 1.26 and earlier the results of these sequences differ slightly (in the
+  reference project the roll force behind the pipe by up to 0.9&nbsp;% and the mean temperature by up to 4&nbsp;K), and the calculation takes about a
+  quarter longer. Sequences without water cooling are unchanged.
+</div>
+
 <p>
   <strong>Very strong cooling:</strong> If the simulation stops with <em>"the cooling is too strong for the current
-  number of disk elements"</em>, increase the <em>Disk Element Count</em> in the sequence header (e.g. to 60, see
+  number of disk elements"</em>, increase the <em>Disk Element Count</em> in the sequence header (e.g. to 100, see
   Section 11.3) or reduce the Coolant Volume Flux.
 </p>
 
@@ -642,8 +654,25 @@
 
 <h3>8.3 Modelling a water box</h3>
 <p>
-  A water box usually consists of several short pipes with gaps between them. Enter it as it is built:
+  A water box usually consists of several short pipes with gaps between them and wipers. Build it in the tab
+  <strong>Water Boxes</strong>: one card per box with all its tubes, wipers and air gaps, common values for pressure, water
+  temperature, inner diameter and cooling factor, and a switch for every tube. In Pass Design one unit of the type
+  <span class="badge badge-cool">WaterBox</span> stands for the whole box.
 </p>
+<ol>
+  <li>Define the box in the tab <em>Water Boxes</em>, or load it from the library.</li>
+  <li>Insert a unit, choose the type <em>WaterBox</em> and select the box. The unit shows its length, the tubes in use and the water.</li>
+  <li>Use <em>Transport</em> units for the air between two boxes and between a box and the next stand.</li>
+  <li><em>Edit Water Box</em> opens the card of the box. Changes there apply to all units that use it.</li>
+</ol>
+<img class="screenshot" src="img/pass_design_water_box.png" alt="Units in Pass Design: transport, WaterBox WB1, transport, WaterBox WB2">
+<p>
+  The tab, the library, the calculation and the calibration are described in the
+  <a href="WaterBoxes_Guide.html">Water Boxes Guide</a>.
+</p>
+
+<h4>With single units</h4>
+<p>A box can also be entered part by part, for example in existing projects. The result is the same:</p>
 <ol>
   <li>One <em>CoolingPipe</em> per cooling pipe, with its own length, inner diameter and flow.</li>
   <li>A <em>Transport</em> unit for each air gap, for the way to the next box and for pipes that are switched off

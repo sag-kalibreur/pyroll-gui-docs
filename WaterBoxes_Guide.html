@@ -120,8 +120,19 @@
     <li><a href="#wb-pass-design">Use in Pass Design</a></li>
     <li><a href="#wb-library">Library and JSON File</a></li>
     <li><a href="#wb-calculation">What is Calculated</a></li>
-    <li><a href="#wb-results">Reading the Results</a></li>
-    <li><a href="#wb-calibration">Matching Measured Temperatures</a></li>
+    <li><a href="#wb-results">Reading the Results</a>
+      <ol>
+        <li><a href="#wb-results-card">The Card Water Boxes</a></li>
+        <li><a href="#wb-results-line">Temperature Along the Rolling Line</a></li>
+        <li><a href="#wb-results-step">Temperature per Step</a></li>
+      </ol>
+    </li>
+    <li><a href="#wb-calibration">Matching Measured Temperatures</a>
+      <ol>
+        <li><a href="#wb-measured">Entering Measured Temperatures</a></li>
+        <li><a href="#wb-calibration-steps">Adapting the Cooling Factor</a></li>
+      </ol>
+    </li>
     <li><a href="#wb-messages">Messages</a></li>
   </ol>
 </nav>
@@ -339,21 +350,79 @@
 <!-- ═══════════════════════════════════════════════════════════ -->
 <h2 id="wb-results">8. Reading the Results</h2>
 <p>
-  The best view of a cooling line is the <strong>Temperature Profile Along Rolling Line</strong> in the tab Results: core, mean and
-  surface temperature over the length. Every tube shows as a sharp drop of the surface, followed by its recovery in the air.
-  Point at the mean temperature to read it. The diagram <strong>Temperature Profile per Step</strong> below it prints the three temperatures
-  at the end of every unit and every part of a box.
+  The tab Results shows the cooling in three places: the card <strong>Water Boxes</strong> with one row per box, the diagram
+  <strong>Temperature Profile Along Rolling Line</strong> with the boxes marked in it, and the diagram
+  <strong>Temperature Profile per Step</strong>. The card appears as soon as a calculated sequence contains a water box.
 </p>
 
-<img class="screenshot" src="img/results_temperature_water_boxes.png" alt="Temperature along the rolling line with two water boxes">
+<h3 id="wb-results-card">8.1 The Card Water Boxes</h3>
+<p>
+  The card stands below the Simulation Configuration and lists the water boxes in rolling order. The three lines above the
+  table give the number of boxes and how many of them carried water, the water of all boxes together, and the sum of the
+  mean temperature drops.
+</p>
+
+<img class="screenshot" src="img/results_water_boxes_card.png" alt="Card Water Boxes in the tab Results with one row per water box">
+
+<table>
+  <tr><th>Column</th><th>Meaning</th></tr>
+  <tr><td>Sequence</td><td>Sequence of the box. The column appears only when several sequences are calculated.</td></tr>
+  <tr><td>Water Box</td><td>Name of the unit in Pass Design.</td></tr>
+  <tr><td>Length</td><td>Length of the box from its first to its last part.</td></tr>
+  <tr><td>Tubes On, Wipers On</td><td>How many tubes and wipers carried water, for example <em>2 of 3</em>. The column of the
+    wipers appears only when a box has wipers.</td></tr>
+  <tr><td>Water Tubes, Water Wipers</td><td>Water of all tubes and of all wipers of the box in m&sup3;/h, from nozzle value and
+    pressure or as entered.</td></tr>
+  <tr><td>Bar Velocity, Time</td><td>Speed of the bar in the box and the time the bar needs to pass it.</td></tr>
+  <tr><td>Surface In</td><td>Surface temperature of the bar at the entry of the box.</td></tr>
+  <tr><td>Lowest Surface</td><td>Lowest surface temperature inside the box. Check this value for steel grades whose surface must
+    not fall below a certain temperature.</td></tr>
+  <tr><td>Surface Out</td><td>Surface temperature at the end of the box. The surface is still cold there and recovers in the air
+    behind the box.</td></tr>
+  <tr><td>Mean In, Mean Out, Mean Drop</td><td>Mean temperature of the cross section before and behind the box and their
+    difference. The drop of the mean temperature is the heat the box takes out of the bar, and the best number to compare
+    two boxes or two settings.</td></tr>
+</table>
+
+<div class="info">
+  <strong>The table shows what was calculated.</strong> The water quantities and the number of tubes in use are stored with
+  the results at the moment of the calculation. If you change a card in the tab Water Boxes afterwards, the table keeps the
+  values of the last calculation until you run the sequence again. Results that were calculated with version 1.27 show a dash
+  in the two water columns; run the sequence again to fill them.
+</div>
+
+<h3 id="wb-results-line">8.2 Temperature Along the Rolling Line</h3>
+<p>
+  The best view of a cooling line is the <strong>Temperature Profile Along Rolling Line</strong>: core, mean and surface
+  temperature over the length. A light blue band with the name marks every water box. Every tube shows as a sharp drop of the
+  surface, followed by its recovery in the air. Orange diamonds are measured temperatures
+  (see <a href="#wb-measured">Section 9.1</a>).
+</p>
+
+<img class="screenshot" src="img/results_temperature_water_boxes.png" alt="Temperature along the rolling line with two water boxes marked as bands and two measured temperatures">
 
 <ul>
-  <li>The parts carry the name of the unit and of the part, for example <em>WB1 › Tube 2</em>. Combined parts are
-    named together, for example <em>WB1 › Air 2 + Tube 3 + Air 3</em>.</li>
+  <li><strong>Read a value:</strong> point at the diagram. The box next to the pointer names the unit at this position and gives
+    the position and the three temperatures. Parts of a water box carry the name of the unit and of the part, for example
+    <em>WB1 › Tube 2</em>; combined dry parts are named together, for example <em>WB1 › Air 2 + Tube 3 + Air 3</em>.</li>
+  <li><strong>Enlarge a part of the line:</strong> drag with the mouse over the part you want to see. The temperature axis
+    follows the values of this part, so the drop in a single tube becomes readable even in a line of several hundred metres.</li>
+  <li><strong>Back to the whole line:</strong> double-click into the diagram.</li>
+</ul>
+
+<img class="screenshot" src="img/results_temperature_zoom.png" alt="Enlarged part of the temperature diagram with the values at the pointer">
+
+<h3 id="wb-results-step">8.3 Temperature per Step</h3>
+<p>
+  The diagram <strong>Temperature Profile per Step</strong> below it shows one point per unit: the <em>average</em> of each of
+  the three temperatures over the unit, not the value at its end. A water box is one step with a blue square as marker, its
+  values are the averages over the whole length of the box. Use this diagram to compare the stands and sections with each
+  other. For the temperature at a certain place, for example at a pyrometer, use the values at the pointer in the diagram
+  above or the table <em>Measured Temperatures</em>.
+</p>
+<ul>
   <li>In the results table the time and length up to the next stand contain the boxes. Point at the value to see the
     names of the units; a box is listed once.</li>
-  <li>To read the temperature at a pyrometer, let a <em>Transport</em> end exactly at its position. The surface temperature of
-    this unit in <em>Temperature Profile per Step</em> is the value to compare.</li>
 </ul>
 
 
@@ -361,16 +430,62 @@
 <h2 id="wb-calibration">9. Matching Measured Temperatures</h2>
 <p>
   The Wehage model can cool more or less strongly than a particular plant. The <em>Cooling Factor</em> adapts the calculation
-  while the measured geometry, pressures and flows stay in the project.
+  while the measured geometry, pressures and flows stay in the project. The table <em>Measured Temperatures</em> in the tab
+  Results shows at a glance how far the calculation is from the pyrometers.
 </p>
+
+<h3 id="wb-measured">9.1 Entering Measured Temperatures</h3>
+<ol>
+  <li><strong>Let a unit end at the pyrometer.</strong> A temperature is compared at the end of a unit of Pass Design. If the
+    pyrometer stands in the middle of an air section, split this <em>Transport</em> into two: the first ends at the pyrometer.
+    A water box counts as one unit, its end is the end of its last part.</li>
+  <li><strong>Calculate the sequence</strong> and open the tab Results. The card <strong>Measured Temperatures</strong> stands
+    directly above the temperature diagrams.</li>
+  <li><strong>Click <em>+ Add Measuring Point</em></strong> and fill the row: a name (for example the name of the pyrometer),
+    the unit at whose end it stands, and the measured surface temperature in &deg;C.</li>
+</ol>
+
+<img class="screenshot" src="img/results_measured_temperatures.png" alt="Card Measured Temperatures with two measuring points">
+
+<table>
+  <tr><th>Column</th><th>Meaning</th></tr>
+  <tr><td>Name</td><td>Free text. It is printed next to the marker in the diagram.</td></tr>
+  <tr><td>Measured at the End of</td><td>Unit at whose end the pyrometer stands. With several sequences the list names the
+    sequence as well.</td></tr>
+  <tr><td>Measured Surface</td><td>Your measured value in &deg;C.</td></tr>
+  <tr><td>Calculated Surface</td><td>Calculated surface temperature at the same place.</td></tr>
+  <tr><td>Calculated &minus; Measured</td><td>Difference in K. <em>+20</em> means: the calculation is 20&nbsp;K warmer than the
+    measurement, the model cools too little up to this place. <em>&minus;20</em> means it cools too much.</td></tr>
+  <tr><td>Calculated Mean, Calculated Core</td><td>Mean and core temperature at the same place, for information. A pyrometer
+    sees only the surface.</td></tr>
+</table>
+<ul>
+  <li>Every measuring point with a value is marked in the diagram <em>Temperature Profile Along Rolling Line</em> as an orange
+    diamond with its name and value. The distance between the diamond and the blue surface line is the difference of the table.</li>
+  <li>The measuring points are saved with the project. They stay when you change the cooling and calculate again; the table
+    and the diagram then show the new differences immediately.</li>
+  <li>If the unit of a measuring point no longer exists or has no result, its row shows the name of the unit with
+    <em>(no result)</em>. Select another unit or delete the row with the button at its end.</li>
+  <li>The exports of the tab Results contain the table (see the <a href="Results_Guide.html">Results Guide</a>, Section 6).</li>
+</ul>
+
+<p><strong>Example:</strong> a line with two water boxes, a pyrometer <em>T1</em> 2&nbsp;m behind the last stand in front of the boxes and a
+  pyrometer <em>T2</em> 12&nbsp;m behind the second box. The air section behind the second box is entered as two Transports of
+  12&nbsp;m and 8&nbsp;m, so that the first one ends at <em>T2</em>. With the values of the picture the calculation
+  fits at <em>T1</em> (+2&nbsp;K) and is 13&nbsp;K warmer than the measurement at <em>T2</em>: the boxes cool a little less in the
+  calculation than in the plant, a slightly higher cooling factor closes the gap.
+</p>
+
+<h3 id="wb-calibration-steps">9.2 Adapting the Cooling Factor</h3>
 <ol>
   <li><strong>Collect the data of one stable period:</strong> which valves were open, pressure and flow of each box, bar speed
     and the surface temperatures of the pyrometers. Use averages over the bar without its head and tail.</li>
   <li><strong>Enter speed and distances first.</strong> The time in the tube determines the cooling as much as the water does.</li>
+  <li><strong>Enter the pyrometers</strong> in the table <em>Measured Temperatures</em> (Section 9.1).</li>
   <li><strong>Check the line without water,</strong> if such a recording exists. If the calculated surface does not fit there, correct
     the entry temperature or the material data, not the cooling factor.</li>
-  <li><strong>Set the factor of the boxes</strong> so that the surface fits at the pyrometer behind a long air section. Use the same
-    factor for all tubes of the plant. Below 1 the tubes cool less, above 1 more.</li>
+  <li><strong>Set the factor of the boxes</strong> so that the difference becomes small at the pyrometer behind a long air section.
+    Use the same factor for all tubes of the plant. Below 1 the tubes cool less, above 1 more.</li>
   <li><strong>Wipers</strong> can get their own factor in their row, if recordings with only wipers in use are available.</li>
   <li><strong>Check with a second dimension or speed</strong> before you rely on the factor.</li>
 </ol>

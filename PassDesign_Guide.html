@@ -286,6 +286,51 @@
   run the simulation again to update the results.
 </p>
 
+<h3>1.8 Results That Are Out of Date</h3>
+<p>
+  The results of a sequence belong to the inputs it was calculated with. If an input is changed afterwards, the results
+  stay on screen, but the header of the sequence shows an orange mark instead of the green <strong>&#10004; Solved</strong>:
+</p>
+<table>
+  <tr><th>Mark</th><th>Meaning</th><th>What to do</th></tr>
+  <tr>
+    <td><strong>&#9888; Inputs changed since this calculation</strong></td>
+    <td>An input of this sequence is no longer the one its results were calculated with.</td>
+    <td>Run the sequence again.</td>
+  </tr>
+  <tr>
+    <td><strong>&#9888; Sequence N changed since this calculation</strong></td>
+    <td>The inputs of this sequence are unchanged, but Sequence N before it is out of date. The bar that enters this
+      sequence may therefore be a different one.</td>
+    <td>Run Sequence N and this sequence again, or use <code>&#9654;&#9654; Run All Sequences</code>.</td>
+  </tr>
+</table>
+<img class="screenshot" src="img/pass_design_outdated_results.png" alt="Two collapsed sequences with the marks Inputs changed since this calculation and Sequence 1 changed since this calculation" style="max-width:900px;">
+<p>
+  <em>Example:</em> both sequences were calculated, then the gap of the first stand in Sequence 1 was changed from 53 to
+  50&nbsp;mm. Sequence 1 is marked because its own input changed, Sequence 2 because it starts from the bar that leaves
+  Sequence 1. The Out Profiles shown are still those of the last calculation. Hover a mark to read what it means.
+</p>
+<p>
+  Everything that goes into the calculation of a sequence counts as its input: the unit rows (values, order, labels,
+  units switched off), the solve method with its values, spreading model, disk elements and RPM basis, the In Profile,
+  the water boxes used by its WaterBox units, the production data of <em>Backward Solve &ndash; Mass Flow</em>, and the
+  result of the sequence before it.
+</p>
+<ul>
+  <li>The mark disappears when the change is taken back, so that the value is the one of the calculation again, or when
+    the sequence is run again.</li>
+  <li>If only the first of two sequences is run again and its Out Profile differs from before, the second one shows
+    <em>Inputs changed since this calculation</em>: the bar entering it is a different one now.</li>
+  <li>As long as a result is out of date, the tabs Results, Pass Plots and Overall Plots show a notice that names the
+    sequences (see the Results Guide, Section 1.1).</li>
+  <li>Changes in the Engine Config tab need no new calculation and set no mark: the engine evaluation in Results always
+    uses the current engines. A water box that no unit uses sets no mark either.</li>
+  <li>Results calculated with version 1.28.0 or earlier carry no information about their inputs. They show no mark, even
+    after a change, until the sequence is run again.</li>
+  <li>The exports contain the values shown, without the mark. Before exporting, check that no sequence is marked.</li>
+</ul>
+
 <hr>
 
 <h2>2. Unit Types</h2>

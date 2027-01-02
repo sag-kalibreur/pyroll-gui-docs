@@ -122,7 +122,11 @@
 <nav class="toc">
   <h2>Table of Contents</h2>
   <ol>
-    <li><a href="#overview">Overview</a></li>
+    <li><a href="#overview">Overview</a>
+      <ol>
+        <li><a href="#outdated-results">Results That Are Out of Date</a></li>
+      </ol>
+    </li>
     <li><a href="#sim-config">Simulation Configuration</a>
       <ol>
         <li><a href="#mass-flow">Mass Flow Card</a></li>
@@ -184,6 +188,29 @@
   Previously saved projects that include simulation results will restore the results automatically
   when the project file is loaded.
 </p>
+
+<h3 id="outdated-results">1.1 Results That Are Out of Date</h3>
+<p>
+  If an input is changed after a sequence was calculated, the Results tab still shows the values of the last
+  calculation. A notice above the results then names the sequences concerned:
+</p>
+<img class="screenshot" src="img/results_outdated_notice.png" alt="Notice above the results: Inputs changed since this calculation, Sequence 1 (inputs changed), Sequence 2 (follows Sequence 1)" style="max-width:900px;">
+<ul>
+  <li><strong>Sequence N (inputs changed):</strong> an input of this sequence is no longer the one its results were
+    calculated with.</li>
+  <li><strong>Sequence N (follows Sequence M):</strong> its own inputs are unchanged, but Sequence M before it is out of
+    date, so the bar entering it may be a different one.</li>
+</ul>
+<p>
+  <strong>Open Pass Design</strong> switches to the Pass Design tab, where the same sequences are marked in their header
+  and can be run again. The notice disappears when the change is taken back or the sequences are calculated again. The
+  same notice is shown in the tabs Pass Plots and Overall Plots. What counts as an input is described in the Pass Design
+  Guide, Section 1.8.
+</p>
+<div class="info">
+  The exports (Section 6) contain the values shown, without the notice. Results calculated with version 1.28.0 or earlier
+  carry no information about their inputs and show no notice until the sequence is calculated again.
+</div>
 
 <!-- ─── 2. SIMULATION CONFIGURATION ──────────────────────── -->
 <h2 id="sim-config">2. Simulation Configuration</h2>
